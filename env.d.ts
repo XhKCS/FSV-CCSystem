@@ -1,1 +1,4 @@
+/* eslint-disable no-unused-vars */
+
+
 declare module 'vue'/// <reference types="vite/client" /  >
