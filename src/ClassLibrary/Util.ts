@@ -1,4 +1,5 @@
 import axios from 'axios'
+axios.defaults.withCredentials = true
 
 export interface User {
     userName: string,
@@ -101,8 +102,24 @@ export const loadUser = (): Promise<User> => axios.post("http://localhost:8080/u
 export const loadCurrentProject = (): Promise<Project> => axios.post("http://localhost:8080/project/load", {}, {
     withCredentials: true
 }).then((res:any) => {
+    console.log(res.data)
     if (res.data.project != null) {
         return res.data.project as Project;
+    } else{
+        return null;
+    }
+}).catch((err: any) => {
+    console.log(err);
+    throw err;
+});
+
+export const listProjectsByCompany = (companyName: string): Promise<Project[]> => axios.post("http://localhost:8080/project/listByCompany", {
+    belongCompany: companyName
+}, {
+    withCredentials: true
+}).then((res:any) => {
+    if (res.data.projectList != null) {
+        return res.data.projectList as Project[];
     } else{
         return null;
     }

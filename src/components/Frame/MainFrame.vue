@@ -72,7 +72,9 @@ const handleClick=(n)=>{
     )
   }
   else if(n===2){
-
+    router.push({
+      path:"/assessProjectManagement"
+    })
   }
   else{
     router.push({
@@ -82,9 +84,6 @@ const handleClick=(n)=>{
   // router.push({
   //   path:"/ManageProjectFun"
   // })
-  router.push({
-    path:"/assessProjectManagementFrame"
-  })
   isLoadingComplete.value=false
   setTimeout(()=>{
     isLoadingComplete.value=true
@@ -94,10 +93,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  router.push(
-      {
-        path:"/greeting"
-      }
-  )
+  // router.push(
+  //     {
+  //       path:"/greeting"
+  //     }
+  // )
+  router.push({
+    path:"/assessProjectManagement"
+  })
 });
 </script>
