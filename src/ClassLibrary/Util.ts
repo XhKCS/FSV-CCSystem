@@ -59,6 +59,7 @@ export interface AtomicFunction{
     complexity:string,
     fp: number
 }
+
 export const FunctionType={
     ILF:"ILF",
     ELF:"ELF",
@@ -66,6 +67,8 @@ export const FunctionType={
     EO:"EO",
     EQ:"EQ"
 }
+
+
 
 export interface FpAfDetail {
     //所属的项目的Id，与Project一对一

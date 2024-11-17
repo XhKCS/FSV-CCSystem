@@ -44,6 +44,7 @@
     <v-footer app height="72">
       <v-divider>
       </v-divider>
+
     </v-footer>
   </v-app>
 
@@ -52,16 +53,32 @@
 <script lang="ts" setup   >
 import { ref, onMounted } from 'vue'
 import router from "@/components/Router";
+import {FrameWorkColor} from "@/ClassLibrary/Theme";
 
-const Elysia =  ref("#E1DBE9")
-const Morax =  ref("#F5C386")
-const Furina=ref("#9CBCE3")
-const BlackShoreKeeper=ref("#8FCEE3")
+const Elysia =  ref(FrameWorkColor.Elysia)
+const Morax =  ref(FrameWorkColor.Morax)
+const Furina=ref(FrameWorkColor.Furina)
+const BlackShoreKeeper=ref(FrameWorkColor.BlackShoreKeeper)
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
 
 const handleClick=(n)=>{
   selectedIndex.value=n
+  if(n===1){
+    router.push(
+        {
+          path:"/greeting"
+        }
+    )
+  }
+  else if(n===2){
+
+  }
+  else{
+    router.push({
+      path:"/ManageProjectFun"
+    })
+  }
   // router.push({
   //   path:"/ManageProjectFun"
   // })
@@ -77,10 +94,10 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  // router.push(
-  //     {
-  //       path:"/greeting"
-  //     }
-  // )
+  router.push(
+      {
+        path:"/greeting"
+      }
+  )
 });
 </script>
