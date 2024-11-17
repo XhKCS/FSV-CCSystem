@@ -62,8 +62,11 @@ const selectedIndex=ref(1)
 
 const handleClick=(n)=>{
   selectedIndex.value=n
+  // router.push({
+  //   path:"/ManageProjectFun"
+  // })
   router.push({
-    path:"/ManageProjectFun"
+    path:"/assessProjectManagementFrame"
   })
   isLoadingComplete.value=false
   setTimeout(()=>{
@@ -74,10 +77,10 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  router.push(
-      {
-        path:"/greeting"
-      }
-  )
+  // router.push(
+  //     {
+  //       path:"/greeting"
+  //     }
+  // )
 });
 </script>

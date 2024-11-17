@@ -5,12 +5,13 @@ const projectName=ref("BlackShoreKeepPlan")
 const functions=ref<AtomicFunction[]>([])
 
 onMounted(()=>{
-  const initFunction:AtomicFunction={
+  const initFunction ={
     functionId:1,
     functionName:"BlackShore",
     functionType:FunctionType.EI,
-    fp:"123"
-  }
+    complexity: "低",
+    fp:1
+  } as AtomicFunction
   functions.value.push(initFunction)
 })
 
