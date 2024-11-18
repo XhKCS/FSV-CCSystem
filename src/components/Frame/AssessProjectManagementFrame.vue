@@ -168,6 +168,9 @@
       </v-card>
     </v-dialog>
 
+    <v-alert type="success" v-model="isShowAlert" prominent closable
+       position="relative" >{{alertMessage}}</v-alert>
+
 
   </div>
 </template>
@@ -236,6 +239,8 @@ export default {
         "多场所",
         "支持变更",
       ],
+      isShowAlert: false,
+      alertMessage: "",
       currentTab: "",
       tableSearch: "",
       multipleSelected: [],
@@ -290,20 +295,27 @@ export default {
       //     router.push({path:"/ManageProjectFun"});
       //   }
       // })
-      router.push({path:"/ManageProjectFun", query:{projectId:this.selectedProject.projectId}});
+      router.push({path:"/manageProjectFun", query:{projectId:this.selectedProject.projectId}});
     },
     commitFpEvaluation() {
       Axios.post("http://localhost:8080/project/commitFpEvaluation", {
         projectId: this.selectedProject.projectId
       }).then(res => {
         if (res.data.isOk) {
-          alert("提交成功")
+          this.showAlert("保存成功！")
           this.loadProjects();
           this.viewDetails_dialogVisible = false
         } else {
           alert(res.data.msg)
         }
       })
+    },
+    showAlert(message: string) {
+      this.alertMessage = message;
+      this.isShowAlert = true;
+      setTimeout(() => {
+        this.isShowAlert = false
+      },1500)
     },
   }
 }
