@@ -1,5 +1,5 @@
-import axios from 'axios'
-axios.defaults.withCredentials = true
+import Axios from 'axios'
+Axios.defaults.withCredentials = true
 
 export interface User {
     userName: string,
@@ -85,7 +85,7 @@ export interface FpAfDetail {
 }
 
 // 加载用户
-export const loadUser = (): Promise<User> => axios.post("http://localhost:8080/user/load", {}, {
+export const loadUser = (): Promise<User> => Axios.post("http://localhost:8080/user/load", {}, {
     withCredentials: true
 }).then((res:any) => {
         if (res.data.user != null) {
@@ -99,7 +99,7 @@ export const loadUser = (): Promise<User> => axios.post("http://localhost:8080/u
 });
 
 // 加载正在进行评估的单个项目
-export const loadCurrentProject = (): Promise<Project> => axios.post("http://localhost:8080/project/load", {}, {
+export const loadCurrentProject = (): Promise<Project> => Axios.post("http://localhost:8080/project/load", {}, {
     withCredentials: true
 }).then((res:any) => {
     console.log(res.data)
@@ -113,7 +113,7 @@ export const loadCurrentProject = (): Promise<Project> => axios.post("http://loc
     throw err;
 });
 
-export const listProjectsByCompany = (companyName: string): Promise<Project[]> => axios.post("http://localhost:8080/project/listByCompany", {
+export const listProjectsByCompany = (companyName: string): Promise<Project[]> => Axios.post("http://localhost:8080/project/listByCompany", {
     belongCompany: companyName
 }, {
     withCredentials: true

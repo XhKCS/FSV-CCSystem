@@ -6,9 +6,10 @@ import AssessProjectManagementFrame from "@/components/Frame/AssessProjectManage
 
 const routes=[
     {path:"/greeting",component: GreetingFrame},
-    {path:"/ManageProjectFun",component: ManageProjectFunctionFrame},
+    {path:"/manageProjectFun",component: ManageProjectFunctionFrame},
     {path:"/computeProject",component: ComputeFrame},
-    {path: "/assessProjectManagement", component: AssessProjectManagementFrame}
+    {path: "/assessProjectManagement", component: AssessProjectManagementFrame},
+    {path:"/computeFP",component: ComputeFrame},
 
 ]
 const router = createRouter({

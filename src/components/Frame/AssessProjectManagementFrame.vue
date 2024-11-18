@@ -54,11 +54,11 @@
 
 <script lang="ts">
 import {defineComponent} from 'vue'
-import axios from 'axios'
+import Axios from 'axios'
 import {loadUser, type Project, type User} from "@/ClassLibrary/Util";
 import router from "@/components/Router";
 
-axios.default.withCredentials = true;
+Axios.default.withCredentials = true;
 
 export default {
   setup() {
@@ -73,7 +73,6 @@ export default {
         userName: "李四",
         userType: 2,
         belongCompany: "腾讯",
-
       } as User,
       projectList: [] as Project[],
       projectTableHeaders: [
@@ -100,15 +99,14 @@ export default {
           this.currentUser = user;
         }
         console.log(this.currentUser);
-        axios.post("http://localhost:8080/project/listByEvaluator", {
+        Axios.post("http://localhost:8080/project/listByEvaluator", {
           evaluatorName: this.currentUser.userName,
         }).then(res => {
           if (res.data.projectList != null) {
             this.projectList = res.data.projectList;
-            console.log(this.projectList);
           }
           else {
-            axios.post("http://localhost:8080/project/listAll").then((res2) => {
+            Axios.post("http://localhost:8080/project/listAll").then((res2) => {
               this.projectList = res2.data.projectList;
               // console.log(this.projectList);
             })
@@ -117,12 +115,11 @@ export default {
       })
     },
     toFunctionManagement(project: Project) {
-      axios.post("http://localhost:8080/project/saveSession", {
+    Axios.post("http://localhost:8080/project/saveSession", {
         projectId: project.projectId
       }).then((res) => {
         if (res.data.isOk) {
-          alert("保存成功！")
-          router.push({path:"/ManageProjectFun"})
+          router.push({path:"/manageProjectFun"})
         }
       })
     },

@@ -15,22 +15,22 @@
               <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
             </template>
             <v-list>
-              <v-list-item v-for="i in 3" @click="handleClick(n)">
+              <v-list-item v-for="project in myProject" @click="jumpTo(n,project.projectName,project.projectId)">
                 <v-list-item-title>
-                  第{{i}}个项目
+                  {{project.projectName}}
                 </v-list-item-title>
               </v-list-item>
             </v-list>
           </v-menu>
         </div>
-        <div v-else @click="handleClick(n)">
+        <div v-else @click="jumpTo(n)">
           <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.BlackShoreKeeper" size="28" ></v-avatar>
           <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
         </div>
       </div>
     </v-navigation-drawer>
     <v-main>
-      <router-view >
+      <router-view  :key="$route.fullPath">
 
       </router-view>
 <!--      <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员" image="https://vuetifyjs.b-cdn.net/docs/images/logos/v.png" v-else>-->
@@ -51,10 +51,17 @@
 import { ref, onMounted } from 'vue'
 import router from "@/components/Router";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
+import Axios from "axios";
+import type {Project, User} from "@/ClassLibrary/Util";
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
-
-const handleClick=(n)=>{
+const currentUser =ref<User>( {
+  userName: "李四",
+  userType: 2,
+  belongCompany: "腾讯",
+})
+const myProject=ref([])
+const jumpTo=(n,projectName,projectId)=>{
   selectedIndex.value=n
   if(n===1){
     router.push(
@@ -68,9 +75,22 @@ const handleClick=(n)=>{
       path:"/assessProjectManagement"
     })
   }
+  else if(n===3){
+    router.push({
+      path:"/manageProjectFun",
+      query: {
+        projectName: projectName ,
+        projectId:projectId
+      }
+    })
+  }
   else{
     router.push({
-      path:"/ManageProjectFun"
+      path:"/computeFP",
+      query: {
+        projectName: projectName ,
+        projectId:projectId
+      }
     })
   }
   isLoadingComplete.value=false
@@ -82,13 +102,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  // router.push(
-  //     {
-  //       path:"/greeting"
-  //     }
-  // )
+  Axios.post("http://localhost:8080/project/listByEvaluator",{
+    "evaluatorName":currentUser.value.userName,
+  }).then((res) => {
+       myProject.value=res.data.projectList;
+  })
   router.push({
-    path:"/assessProjectManagement"
+    path:"/greeting"
   })
 });
 </script>
