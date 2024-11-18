@@ -168,8 +168,10 @@
       </v-card>
     </v-dialog>
 
-    <v-alert type="success" v-model="isShowAlert" prominent closable
-       position="relative" >{{alertMessage}}</v-alert>
+    <v-alert type="success" v-model="isShowSuccessAlert" prominent closable
+             position="relative" >{{ alertSuccessMessage }}</v-alert>
+    <v-alert type="error" v-model="isShowErrorAlert" prominent closable
+             position="relative" >{{ alertErrorMessage }}</v-alert>
 
 
   </div>
@@ -239,8 +241,10 @@ export default {
         "多场所",
         "支持变更",
       ],
-      isShowAlert: false,
-      alertMessage: "",
+      isShowSuccessAlert: false,
+      alertSuccessMessage: "",
+      isShowErrorAlert: false,
+      alertErrorMessage: "",
       currentTab: "",
       tableSearch: "",
       multipleSelected: [],
@@ -302,7 +306,7 @@ export default {
         projectId: this.selectedProject.projectId
       }).then(res => {
         if (res.data.isOk) {
-          this.showAlert("保存成功！")
+          this.showSuccessAlert("保存成功！")
           this.loadProjects();
           this.viewDetails_dialogVisible = false
         } else {
@@ -310,12 +314,17 @@ export default {
         }
       })
     },
-    showAlert(message: string) {
-      this.alertMessage = message;
-      this.isShowAlert = true;
+    showSuccessAlert(message: string) {
+      this.alertSuccessMessage = message;
+      this.isShowSuccessAlert = true;
       setTimeout(() => {
-        this.isShowAlert = false
+        this.isShowSuccessAlert = false
       },1500)
+    },
+    showErrorAlert(message: string) {
+      this.alertErrorMessage = message;
+      this.isShowErrorAlert = true;
+
     },
   }
 }
