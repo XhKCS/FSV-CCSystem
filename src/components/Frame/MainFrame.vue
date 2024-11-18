@@ -1,18 +1,18 @@
 <template>
   <v-app  id="inspire" >
-    <v-app-bar class="px-3" :color="Elysia" flat height="72">
+    <v-app-bar class="px-3" :color="FrameWorkColor.Elysia" flat height="72">
       <v-spacer></v-spacer>
       <v-avatar image="https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg" size="50"></v-avatar>
     </v-app-bar>
-    <v-navigation-drawer :color="Elysia" rail>
-      <v-avatar class="d-block text-center mx-auto mt-4" :color="Morax" size="36"></v-avatar>
+    <v-navigation-drawer :color="FrameWorkColor.Elysia" rail>
+      <v-avatar class="d-block text-center mx-auto mt-4" :color="FrameWorkColor.Morax" size="36"></v-avatar>
       <v-divider class="mx-3 my-5"></v-divider>
       <div v-for="n in 4">
         <div v-if="n===3||n===4">
           <v-menu location="end center" >
             <template v-slot:activator="{ props }">
-              <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="BlackShoreKeeper" size="28" ></v-avatar>
-              <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="Furina" size="28" ></v-avatar>
+              <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.BlackShoreKeeper" size="28" ></v-avatar>
+              <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
             </template>
             <v-list>
               <v-list-item v-for="i in 3" @click="handleClick(n)">
@@ -24,8 +24,8 @@
           </v-menu>
         </div>
         <div v-else @click="handleClick(n)">
-          <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="BlackShoreKeeper" size="28" ></v-avatar>
-          <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="Furina" size="28" ></v-avatar>
+          <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.BlackShoreKeeper" size="28" ></v-avatar>
+          <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
         </div>
       </div>
     </v-navigation-drawer>
@@ -51,11 +51,6 @@
 import { ref, onMounted } from 'vue'
 import router from "@/components/Router";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
-
-const Elysia =  ref(FrameWorkColor.Elysia)
-const Morax =  ref(FrameWorkColor.Morax)
-const Furina=ref(FrameWorkColor.Furina)
-const BlackShoreKeeper=ref(FrameWorkColor.BlackShoreKeeper)
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
 
@@ -69,7 +64,9 @@ const handleClick=(n)=>{
     )
   }
   else if(n===2){
-
+    router.push({
+      path:"/assessProjectManagement"
+    })
   }
   else{
     router.push({
@@ -85,10 +82,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  router.push(
-      {
-        path:"/greeting"
-      }
-  )
+  // router.push(
+  //     {
+  //       path:"/greeting"
+  //     }
+  // )
+  router.push({
+    path:"/assessProjectManagement"
+  })
 });
 </script>
