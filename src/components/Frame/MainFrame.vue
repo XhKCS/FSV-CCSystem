@@ -54,10 +54,6 @@ import {FrameWorkColor} from "@/ClassLibrary/Theme";
 import Axios from "axios";
 import type {Project, User} from "@/ClassLibrary/Util";
 
-const Elysia =  ref(FrameWorkColor.Elysia)
-const Morax =  ref(FrameWorkColor.Morax)
-const Furina=ref(FrameWorkColor.Furina)
-const BlackShoreKeeper=ref(FrameWorkColor.BlackShoreKeeper)
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
 const currentUser =ref<User>( {

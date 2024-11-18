@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import {type AtomicFunction, FunctionType, loadCurrentProject, type Project} from "@/ClassLibrary/Util";
+import {type AtomicFunction, FunctionType, loadCurrentProject, type Project, type User} from "@/ClassLibrary/Util";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
 import Axios from "axios";
 import { useRouter, useRoute } from 'vue-router'
 import router from "@/components/Router";
 const route = useRoute()
+Axios.defaults.withCredentials = true
 Axios.defaults.withCredentials = true
 
 const functions=ref<AtomicFunction[]>([])
@@ -63,7 +64,7 @@ onMounted(()=>{
 <template>
   <div class="container fill-height " >
     <div class="header"  style=" margin-left: 50%;height: 15%">
-    <v-label> 项目结构管理</v-label>
+      <v-label> 项目结构管理</v-label>
     </div>
     <div class="main">
       <v-label class="ml-4 w-75" > 项目名称:{{currentProject.projectName}}</v-label>
@@ -82,7 +83,6 @@ onMounted(()=>{
       </v-data-table>
     </div>
   </div>
-
 </template>
 
 <style scoped>
