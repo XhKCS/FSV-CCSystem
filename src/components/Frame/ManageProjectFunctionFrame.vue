@@ -4,10 +4,12 @@ import {type AtomicFunction, FunctionType, loadCurrentProject, type Project} fro
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
 const projectName=ref("BlackShoreKeepPlan")
 import Axios from "axios";
-import axios from "axios";
+import { useRouter, useRoute } from 'vue-router'
+const router = useRouter()
+const route = useRoute()
 
 // 记得要加这一句，让axios请求的session不变
-axios.defaults.withCredentials = true
+Axios.defaults.withCredentials = true
 
 const functions=ref<AtomicFunction[]>([])
 const tableHeader=[
@@ -37,7 +39,7 @@ const initFunction = {
 const currentProject = ref<Project>({})
 
 const add=()=>{
-  axios.post("http://127.0.0.1:8080/function/add",initFunction)
+  Axios.post("http://127.0.0.1:8080/function/add",initFunction)
 }
 
 onMounted(()=>{
@@ -50,21 +52,40 @@ onMounted(()=>{
   // functions.value.push(initFunction)
 
   // 加载当前正在评估的项目，并获取该项目已有的功能点列表
-  loadCurrentProject().then((project) => {
-    console.log("project: ", project)
-    if (project != null) {
-      currentProject.value = project;
-      axios.post("http://localhost:8080/function/listByProjectId", {
-        projectId: currentProject.value.projectId,
-      }).then((res) => {
-        if (res.data.functionList != null) {
-          functions.value = res.data.functionList;
-          console.log(functions);
-        }
-      })
-    }
-  });
-
+  // loadCurrentProject().then((project) => {
+  //   console.log("project: ", project)
+  //   if (project != null) {
+  //     currentProject.value = project;
+  //     Axios.post("http://127.0.0.1:8080/function/listByProjectId", {
+  //       projectId: currentProject.value.projectId,
+  //     }).then((res) => {
+  //       if (res.data.functionList != null) {
+  //         functions.value = res.data.functionList;
+  //         console.log(functions);
+  //       }
+  //     })
+  //   }
+  // });
+  console.log(route)
+  let projectId = Number(route.query.projectId)
+  console.log(projectId)
+  if (projectId != null) {
+    Axios.post("http://127.0.0.1:8080/project/getById", {
+      projectId: projectId,
+    }).then((res) => {
+      if (res.data.project != null) {
+        currentProject.value = res.data.project;
+        Axios.post("http://127.0.0.1:8080/function/listByProjectId", {
+          projectId: currentProject.value.projectId,
+        }).then((res) => {
+          if (res.data.functionList != null) {
+            functions.value = res.data.functionList;
+            console.log(functions);
+          }
+        })
+      }
+    })
+  }
 })
 
 </script>
