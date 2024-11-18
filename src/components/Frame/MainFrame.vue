@@ -1,4 +1,6 @@
 <template>
+
+
   <v-app  id="inspire" >
     <v-app-bar class="px-3" :color="Elysia" flat height="72">
       <v-spacer></v-spacer>
@@ -7,27 +9,28 @@
     <v-navigation-drawer :color="Elysia" rail>
       <v-avatar class="d-block text-center mx-auto mt-4" :color="Morax" size="36"></v-avatar>
       <v-divider class="mx-3 my-5"></v-divider>
-      <div v-for="n in 4">
-        <div v-if="n===3||n===4">
-          <v-menu location="end center" >
-            <template v-slot:activator="{ props }">
-              <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="BlackShoreKeeper" size="28" ></v-avatar>
-              <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="Furina" size="28" ></v-avatar>
-            </template>
-            <v-list>
-              <v-list-item v-for="i in 3" @click="handleClick(n)">
-                <v-list-item-title>
-                  第{{i}}个项目
-                </v-list-item-title>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-        </div>
-        <div v-else @click="handleClick(n)">
+      <v-menu v-for="n in 6" location="end center" >
+        <template v-slot:activator="{ props }">
           <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="BlackShoreKeeper" size="28" ></v-avatar>
           <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="Furina" size="28" ></v-avatar>
-        </div>
-      </div>
+        </template>
+        <v-list>
+          <template  v-for="i in 3" >
+            <v-list-item v-if="n!==1">
+              <v-menu submenu activator="parent" open-on-hover>
+                <v-list>
+                  <template v-for="k in 3">
+                    <v-list-item @click="handleClick(n)">
+                      <v-list-item-title >{{ `第${k}子项` }}</v-list-item-title>
+                    </v-list-item>
+                  </template>
+                </v-list>
+              </v-menu>
+              <v-list-item-title >{{ `第${i}项` }}</v-list-item-title>
+            </v-list-item>
+          </template>
+        </v-list>
+      </v-menu>
     </v-navigation-drawer>
     <v-main>
       <router-view >
@@ -69,13 +72,18 @@ const handleClick=(n)=>{
     )
   }
   else if(n===2){
-
+    router.push({
+      path:"/assessProjectManagement"
+    })
   }
   else{
     router.push({
       path:"/ManageProjectFun"
     })
   }
+  // router.push({
+  //   path:"/ManageProjectFun"
+  // })
   isLoadingComplete.value=false
   setTimeout(()=>{
     isLoadingComplete.value=true
@@ -85,10 +93,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  router.push(
-      {
-        path:"/greeting"
-      }
-  )
+  // router.push(
+  //     {
+  //       path:"/greeting"
+  //     }
+  // )
+  router.push({
+    path:"/assessProjectManagement"
+  })
 });
 </script>
