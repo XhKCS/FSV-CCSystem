@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-// import '@mdi/font/css/materialdesignicons.css' // Ensure you are using css-loader
+import '@mdi/font/css/materialdesignicons.css' // Ensure you are using css-loader
 // Vuetify
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'

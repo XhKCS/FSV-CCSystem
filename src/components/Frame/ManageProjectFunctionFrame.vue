@@ -39,7 +39,7 @@ const initFunction = {
 const currentProject = ref<Project>({})
 
 const add=()=>{
-  Axios.post("http://127.0.0.1:8080/function/add",initFunction)
+  Axios.post("http://localhost:8080/function/add",initFunction)
 }
 
 onMounted(()=>{
@@ -56,12 +56,12 @@ onMounted(()=>{
   let projectId = Number(route.query.projectId)
   // console.log(projectId)
   if (projectId != null) {
-    Axios.post("http://127.0.0.1:8080/project/getById", {
+    Axios.post("http://localhost:8080/project/getById", {
       projectId: projectId,
     }).then((res) => {
       if (res.data.project != null) {
         currentProject.value = res.data.project;
-        Axios.post("http://127.0.0.1:8080/function/listByProjectId", {
+        Axios.post("http://localhost:8080/function/listByProjectId", {
           projectId: currentProject.value.projectId,
         }).then((res) => {
           if (res.data.functionList != null) {
