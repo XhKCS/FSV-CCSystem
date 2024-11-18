@@ -154,7 +154,7 @@ export default {
   methods: {
     loadData() {
       loadUser().then((user) => {
-        console.log(user)
+        // console.log(user)
         if (user != null) {
           this.currentUser = user;
         }

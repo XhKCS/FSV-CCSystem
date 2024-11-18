@@ -52,23 +52,9 @@ onMounted(()=>{
   // functions.value.push(initFunction)
 
   // 加载当前正在评估的项目，并获取该项目已有的功能点列表
-  // loadCurrentProject().then((project) => {
-  //   console.log("project: ", project)
-  //   if (project != null) {
-  //     currentProject.value = project;
-  //     Axios.post("http://127.0.0.1:8080/function/listByProjectId", {
-  //       projectId: currentProject.value.projectId,
-  //     }).then((res) => {
-  //       if (res.data.functionList != null) {
-  //         functions.value = res.data.functionList;
-  //         console.log(functions);
-  //       }
-  //     })
-  //   }
-  // });
-  console.log(route)
+  // console.log(route)
   let projectId = Number(route.query.projectId)
-  console.log(projectId)
+  // console.log(projectId)
   if (projectId != null) {
     Axios.post("http://127.0.0.1:8080/project/getById", {
       projectId: projectId,
@@ -80,7 +66,7 @@ onMounted(()=>{
         }).then((res) => {
           if (res.data.functionList != null) {
             functions.value = res.data.functionList;
-            console.log(functions);
+            // console.log(functions.value);
           }
         })
       }
