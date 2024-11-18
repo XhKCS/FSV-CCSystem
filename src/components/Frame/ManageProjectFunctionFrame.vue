@@ -2,13 +2,10 @@
 import { ref, onMounted } from 'vue'
 import {type AtomicFunction, FunctionType, loadCurrentProject, type Project} from "@/ClassLibrary/Util";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
-const projectName=ref("BlackShoreKeepPlan")
 import Axios from "axios";
 import { useRouter, useRoute } from 'vue-router'
-const router = useRouter()
+import router from "@/components/Router";
 const route = useRoute()
-
-// 记得要加这一句，让axios请求的session不变
 Axios.defaults.withCredentials = true
 
 const functions=ref<AtomicFunction[]>([])
@@ -19,6 +16,16 @@ const tableHeader=[
   { title: 'fp', key: 'fp' ,value: "fp"},
   { title: '操作', key: 'actions', sortable: false }
 ]
+
+const groupOrder=[
+  {
+    key: 'type',
+    order: 'asc',
+  },
+]
+
+const projectName=ref(router.currentRoute.value.query.projectName)
+const projectId=ref(parseInt(router.currentRoute.value.query.projectId))
 const getColor=(value:string):string=>{
   if(value===FunctionType.EI||value===FunctionType.EO||value===FunctionType.EQ){
     return FrameWorkColor.Morax
@@ -27,46 +34,23 @@ const getColor=(value:string):string=>{
     return FrameWorkColor.Elysia
   }
 }
-
-const initFunction = {
-  functionName: "BlackShore!!",
-  functionType: "EI",
-  belongProjectId: 1,
-  fp: 123,
-  complexity: "低"
-} as AtomicFunction
-
 const currentProject = ref<Project>({})
 
-const add=()=>{
-  Axios.post("http://localhost:8080/function/add",initFunction)
-}
-
 onMounted(()=>{
-  const initFunction ={
-    functionId:1,
-    functionName:"BlackShore",
-    functionType:FunctionType.EI,
-    fp:123
-  }
-  // functions.value.push(initFunction)
-
-  // 加载当前正在评估的项目，并获取该项目已有的功能点列表
-  // console.log(route)
-  let projectId = Number(route.query.projectId)
+  projectId.value = Number(route.query.projectId)
   // console.log(projectId)
-  if (projectId != null) {
+  if (projectId.value != null) {
     Axios.post("http://localhost:8080/project/getById", {
-      projectId: projectId,
+      projectId: projectId.value,
     }).then((res) => {
       if (res.data.project != null) {
         currentProject.value = res.data.project;
+        projectName.value = currentProject.value.projectName
         Axios.post("http://localhost:8080/function/listByProjectId", {
-          projectId: currentProject.value.projectId,
+          projectId: projectId.value,
         }).then((res) => {
           if (res.data.functionList != null) {
             functions.value = res.data.functionList;
-            // console.log(functions.value);
           }
         })
       }
@@ -82,9 +66,19 @@ onMounted(()=>{
     <v-label> 项目结构管理</v-label>
     </div>
     <div class="main">
-      <v-label> 项目名称:{{currentProject.projectName}}</v-label>
-      <v-data-table :items="functions">
-
+      <v-label class="ml-4 w-75" > 项目名称:{{currentProject.projectName}}</v-label>
+      <v-btn prepend-icon="mdi-plus" style="margin-left: 8%" :color="FrameWorkColor.BlackShoreKeeper">添加</v-btn>
+      <v-btn prepend-icon="mdi-delete" style="margin-left: 1%" :color="FrameWorkColor.Waring">删除</v-btn>
+      <v-data-table :items="functions" :headers="tableHeader">
+        <template v-slot:item.type="{ value }">
+          <v-chip :color="getColor(value)">
+            {{ value }}
+          </v-chip>
+        </template>
+        <template v-slot:item.actions="{ item }">
+          <v-icon class="me-2"  >mdi-pencil</v-icon>
+          <v-icon class="ml-4">mdi-delete</v-icon>
+        </template>
       </v-data-table>
     </div>
   </div>
