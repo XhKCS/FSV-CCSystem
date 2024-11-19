@@ -7,7 +7,7 @@
     <v-navigation-drawer :color="FrameWorkColor.Elysia" rail>
       <v-avatar class="d-block text-center mx-auto mt-4" :color="FrameWorkColor.Morax" size="36"></v-avatar>
       <v-divider class="mx-3 my-5"></v-divider>
-      <div v-for="n in 4">
+      <div v-for="n in 5">
         <div v-if="n===3||n===4">
           <v-menu location="end center" >
             <template v-slot:activator="{ props }">
@@ -84,6 +84,11 @@ const jumpTo=(n,projectName,projectId)=>{
       }
     })
   }
+  else if(n===5){
+    router.push({
+      path:"/projectManagement"
+    })
+  }
   else{
     router.push({
       path:"/computeFP",
@@ -93,6 +98,7 @@ const jumpTo=(n,projectName,projectId)=>{
       }
     })
   }
+
   isLoadingComplete.value=false
   setTimeout(()=>{
     isLoadingComplete.value=true

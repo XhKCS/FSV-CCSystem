@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import MainTemplate from "@/components/Frame/MainFrame.vue";
+import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
 </script>
 
 <template>
