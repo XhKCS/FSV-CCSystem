@@ -153,8 +153,14 @@
           <div slot="footer" style="align-content: center; margin-top: 10px;">
             <v-btn
                 variant="outlined"
-                text="修改评估"
+                text="修改功能结构评估"
                 @click="toFunctionManagement"
+                style="margin-right: 30px;"
+            ></v-btn>
+            <v-btn
+                variant="outlined"
+                text="修改调整因子评估"
+                @click="toFpAfCompute"
                 style="margin-right: 30px;"
             ></v-btn>
             <v-btn
@@ -169,9 +175,15 @@
     </v-dialog>
 
     <v-alert type="success" v-model="isShowSuccessAlert" prominent closable
-             position="relative" >{{ alertSuccessMessage }}</v-alert>
+             position="relative"  :text="alertSuccessMessage" density="compact"
+             style="max-width: 400px;" variant="plain"
+    >
+    </v-alert>
     <v-alert type="error" v-model="isShowErrorAlert" prominent closable
-             position="relative" >{{ alertErrorMessage }}</v-alert>
+             position="relative" :text="alertErrorMessage" density="compact"
+             style="max-width: 400px;" variant="text"
+    >
+    </v-alert>
 
 
   </div>
@@ -299,7 +311,10 @@ export default {
       //     router.push({path:"/ManageProjectFun"});
       //   }
       // })
-      router.push({path:"/manageProjectFun", query:{projectId:this.selectedProject.projectId}});
+      router.push({path:"/manageProjectFun", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
+    },
+    toFpAfCompute() {
+      router.push({path:"/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
     commitFpEvaluation() {
       Axios.post("http://localhost:8080/project/commitFpEvaluation", {
@@ -310,7 +325,7 @@ export default {
           this.loadProjects();
           this.viewDetails_dialogVisible = false
         } else {
-          alert(res.data.msg)
+          this.showErrorAlert(res.data.msg)
         }
       })
     },

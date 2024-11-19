@@ -3,10 +3,9 @@ import { ref, onMounted } from 'vue'
 import {type AtomicFunction, FunctionType, loadCurrentProject, type Project, type User} from "@/ClassLibrary/Util";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
 import Axios from "axios";
-import { useRouter, useRoute } from 'vue-router'
+// import { useRouter, useRoute } from 'vue-router'
 import router from "@/components/Router";
-const route = useRoute()
-Axios.defaults.withCredentials = true
+const route = router.currentRoute.value
 Axios.defaults.withCredentials = true
 
 const functions=ref<AtomicFunction[]>([])
@@ -36,6 +35,8 @@ const getColor=(value:string):string=>{
   }
 }
 const currentProject = ref<Project>({})
+const funTypes=['ILF','ELF','EI','EO','EQ']
+const newFun={} as AtomicFunction
 
 onMounted(()=>{
   projectId.value = Number(route.query.projectId)
@@ -47,14 +48,14 @@ onMounted(()=>{
       if (res.data.project != null) {
         currentProject.value = res.data.project;
         projectName.value = currentProject.value.projectName
-        Axios.post("http://localhost:8080/function/listByProjectId", {
-          projectId: projectId.value,
-        }).then((res) => {
-          if (res.data.functionList != null) {
-            functions.value = res.data.functionList;
-          }
-        })
       }
+      Axios.post("http://localhost:8080/function/listByProjectId", {
+        projectId: projectId.value,
+      }).then((res) => {
+        if (res.data.functionList != null) {
+          functions.value = res.data.functionList;
+        }
+      })
     })
   }
 })
@@ -67,8 +68,19 @@ onMounted(()=>{
       <v-label> 项目结构管理</v-label>
     </div>
     <div class="main">
-      <v-label class="ml-4 w-75" > 项目名称:{{currentProject.projectName}}</v-label>
-      <v-btn prepend-icon="mdi-plus" style="margin-left: 8%" :color="FrameWorkColor.BlackShoreKeeper">添加</v-btn>
+      <v-label class="ml-4 w-75" > 项目名称:{{projectName}}</v-label>
+      <v-dialog  max-width="700">
+        <template v-slot:activator="{ props: activatorProps }">
+          <v-btn v-bind="activatorProps" prepend-icon="mdi-plus" style="margin-left: 8%" :color="FrameWorkColor.BlackShoreKeeper">添加</v-btn>
+        </template>
+        <template v-slot:default="{ isActive }">
+          <v-card title="Dialog">
+            <v-text-field label="功能名称">
+            </v-text-field>
+            <v-combobox :items="funTypes" label="Your favorite hobbies" prepend-icon="mdi-filter-variant" variant="solo" chips></v-combobox>
+          </v-card>
+        </template>
+      </v-dialog>
       <v-btn prepend-icon="mdi-delete" style="margin-left: 1%" :color="FrameWorkColor.Waring">删除</v-btn>
       <v-data-table :items="functions" :headers="tableHeader">
         <template v-slot:item.type="{ value }">

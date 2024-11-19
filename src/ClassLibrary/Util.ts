@@ -69,6 +69,12 @@ export const FunctionType={
     EQ:"EQ"
 }
 
+export const FunctionComplexity ={
+    low:"低",
+    mid:"中",
+    high:"高"
+}
+
 export interface FpAfDetail {
     //所属的项目的Id，与Project一对一
     belongProjectId: number,
@@ -80,6 +86,11 @@ export interface FpAfDetail {
     vaf: number,
     //规模变更调整因子，前端由评估师选择
     sf: number,
+}
+
+export var FpAfMethod={
+    GSC:1,
+    SF:2
 }
 
 // 加载用户
