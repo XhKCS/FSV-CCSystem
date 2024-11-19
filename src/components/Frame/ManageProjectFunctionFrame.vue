@@ -33,6 +33,8 @@ const getColor=(value:string):string=>{
   }
 }
 const currentProject = ref<Project>({})
+const funTypes=['ILF','ELF','EI','EO','EQ']
+const newFun={} as AtomicFunction
 onMounted(()=>{
   Axios.post("http://localhost:8080/function/listByProjectId", {
     projectId: projectId.value,
@@ -51,7 +53,18 @@ onMounted(()=>{
     </div>
     <div class="main">
       <v-label class="ml-4 w-75" > 项目名称:{{projectName}}</v-label>
-      <v-btn prepend-icon="mdi-plus" style="margin-left: 8%" :color="FrameWorkColor.BlackShoreKeeper">添加</v-btn>
+      <v-dialog  max-width="700">
+        <template v-slot:activator="{ props: activatorProps }">
+          <v-btn v-bind="activatorProps" prepend-icon="mdi-plus" style="margin-left: 8%" :color="FrameWorkColor.BlackShoreKeeper">添加</v-btn>
+        </template>
+        <template v-slot:default="{ isActive }">
+          <v-card title="Dialog">
+            <v-text-field label="功能名称">
+            </v-text-field>
+            <v-combobox :items="funTypes" label="Your favorite hobbies" prepend-icon="mdi-filter-variant" variant="solo" chips></v-combobox>
+          </v-card>
+        </template>
+      </v-dialog>
       <v-btn prepend-icon="mdi-delete" style="margin-left: 1%" :color="FrameWorkColor.Waring">删除</v-btn>
       <v-data-table :items="functions" :headers="tableHeader">
         <template v-slot:item.type="{ value }">

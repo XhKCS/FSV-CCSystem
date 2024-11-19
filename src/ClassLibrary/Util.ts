@@ -49,7 +49,7 @@ export interface Project {
 
 export interface AtomicFunction{
     //自增
-    functionId:number,
+    functionId?:number,
     //不能重名
     functionName:string,
     //所属项目的Id
@@ -69,6 +69,11 @@ export const FunctionType={
     EQ:"EQ"
 }
 
+export const FunctionComplexity ={
+    low:"低",
+    mid:"中",
+    high:"高"
+}
 
 
 export interface FpAfDetail {
@@ -83,6 +88,15 @@ export interface FpAfDetail {
     //规模变更调整因子，前端由评估师选择
     sf: number,
 }
+
+export var FpAfMethod={
+    GSC:1,
+    SF:2
+}
+
+
+
+
 
 // 加载用户
 export const loadUser = (): Promise<User> => Axios.post("http://localhost:8080/user/load", {}, {
