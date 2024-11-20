@@ -6,6 +6,9 @@ import AssessProjectManagementFrame from "@/components/Frame/AssessProjectManage
 import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
 import StartFrame from "@/components/Frame/StartFrame.vue";
 import MainFrame from "@/components/Frame/MainFrame.vue";
+import SubBeforeLoginFrame from "@/components/Frame/SubBeforeLoginFrame.vue";
+import RiskAssessment from "@/components/Frame/RiskAssessment.vue";
+import RiskCalculation from "@/components/Frame/RiskCalculation.vue";
 
 const routes=[
     {
@@ -18,13 +21,10 @@ const routes=[
             {path: "assessProjectManagement", component: AssessProjectManagementFrame},
             {path:"computeFP",component: ComputeFrame},
             {path: "projectManagement", component: ProjectManagement},
+            {path: "riskAssessment", component: RiskAssessment},
+            {path: "riskCalculation", component: RiskCalculation},
         ]
-    },
-    {
-        path:"/start",
-        component: StartFrame,
-    }
-]
+    },]
 const router = createRouter({
     history: createWebHashHistory(),
     routes,
