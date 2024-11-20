@@ -8,11 +8,17 @@ import { email, required } from '@vuelidate/validators'
 import mitt from "mitt";
 import router from "@/components/Router";
 import Axios from "axios";
+import {FrameWorkColor} from "@/ClassLibrary/Theme";
 Axios.defaults.withCredentials = true
 
 const emitter = mitt()
 export default defineComponent({
   name: "ProjectManagement",
+  computed: {
+    FrameWorkColor() {
+      return FrameWorkColor
+    }
+  },
   data () {
     return {
       AddFormVisible: false,    //添加表单可见性
@@ -237,58 +243,62 @@ export default defineComponent({
 </script>
 
 <template>
-  <div style="margin-top: 24px;">
-    <!-- 添加按钮 -->
-    <v-btn prepend-icon="mdi-plus" class="mb-4" color="#cadefc" @click="AddFormVisible = true">
-      添加项目
-    </v-btn>
+  <div class="project-management-container">
+    <h1 class="page-title">项目管理</h1>
+    <div class="add-button-container">
+      <!-- 添加按钮 -->
+      <v-btn prepend-icon="mdi-plus" class="mb-4" color="#cadefc" style="color: white" @click="AddFormVisible = true">
+        添加项目
+      </v-btn>
+    </div>
+    <!-- 项目信息表格 -->
+    <v-card title="项目列表" class="project-table" flat>
+      <v-data-table
+          :headers="headers"
+          :items="project"
+          item-value="projectId"
+      >
+        <!-- 自定义状态列 -->
+        <template v-slot:item.state="{ item }">
+          {{ getStatusText(item.state) }}
+        </template>
+        <!-- 自定义操作列 -->
+        <template v-slot:item.actions="{ item }">
+          <td class="actions">
+            <!-- 编辑按钮 -->
+            <v-btn
+                variant="plain"
+                color="primary"
+                prepend-icon="mdi-pencil"
+                @click="showProjectEdit(item)"
+            >
+              修改
+            </v-btn>
+            <!-- 提交按钮 -->
+            <v-btn
+                variant="plain"
+                color="secondary"
+                prepend-icon="mdi-upload"
+                @click="openCommitConfirm(item)"
+            >
+              提交
+            </v-btn>
+            <!-- 删除按钮 -->
+            <v-btn
+                variant="plain"
+                color="error"
+                prepend-icon="mdi-trash-can"
+                @click="confirmDeleteProject(item)"
+            >
+              删除
+            </v-btn>
+          </td>
+        </template>
+      </v-data-table>
+    </v-card>
+
   </div>
 
-  <!-- 项目信息表格 -->
-  <v-card title="项目列表" flat>
-    <v-data-table
-        :headers="headers"
-        :items="project"
-        item-value="projectId"
-    >
-      <!-- 自定义状态列 -->
-      <template v-slot:item.state="{ item }">
-        {{ getStatusText(item.state) }}
-      </template>
-      <!-- 自定义操作列 -->
-      <template v-slot:item.actions="{ item }">
-        <td class="actions">
-          <!-- 编辑按钮 -->
-          <v-btn
-              variant="plain"
-              color="primary"
-              prepend-icon="mdi-pencil"
-              @click="showProjectEdit(item)"
-          >
-            修改
-          </v-btn>
-          <!-- 提交按钮 -->
-          <v-btn
-              variant="plain"
-              color="secondary"
-              prepend-icon="mdi-upload"
-              @click="openCommitConfirm(item)"
-          >
-            提交
-          </v-btn>
-          <!-- 删除按钮 -->
-          <v-btn
-              variant="plain"
-              color="error"
-              prepend-icon="mdi-trash-can"
-              @click="confirmDeleteProject(item)"
-          >
-            删除
-          </v-btn>
-        </td>
-      </template>
-    </v-data-table>
-  </v-card>
 
 <!--  添加项目表单-->
   <v-dialog v-model="AddFormVisible" max-width="500px">
@@ -313,10 +323,10 @@ export default defineComponent({
           ></v-textarea>
         </v-form>
       </v-card-text>
-      <v-card-actions>
-        <v-btn class="custom-submit-btn" @click="saveProject">保存</v-btn>
-        <v-btn class="custom-cancel-btn" @click="closeAddForm">取消</v-btn>
-      </v-card-actions>
+      <div class="button-container">
+        <v-btn :color="FrameWorkColor.BlackShoreKeeper" class="custom-submit-btn" style="width: 300px; color: white" @click="saveProject">保存</v-btn>
+        <v-btn :color="FrameWorkColor.Waring" class="custom-cancel-btn" style="width: 300px; color: white" @click="closeAddForm">取消</v-btn>
+      </div>
     </v-card>
   </v-dialog>
 
@@ -343,20 +353,21 @@ export default defineComponent({
           ></v-textarea>
         </v-form>
       </v-card-text>
-      <v-card-actions>
-        <v-btn class="custom-submit-btn" @click="confirmUpdate = true">修改并保存</v-btn>
-        <v-btn class="custom-reset-btn" @click="updateAndCommitProjectVisible = true">修改并提交</v-btn>
-        <v-btn class="custom-cancel-btn" @click="updateConfirmCloseVisible = true">取消</v-btn>
-      </v-card-actions>
+      <div class="button-container">
+        <v-btn :color="FrameWorkColor.BlackShoreKeeper" class="custom-submit-btn" style="width: 300px; color: white" @click="confirmUpdate = true">修改并保存</v-btn>
+        <v-btn :color="FrameWorkColor.Dangerous" class="custom-reset-btn" style="width: 300px; color: white" @click="updateAndCommitProjectVisible = true">修改并提交</v-btn>
+        <v-btn :color="FrameWorkColor.Waring" class="custom-cancel-btn" style="width: 300px; color: white" @click="updateConfirmCloseVisible = true">取消</v-btn>
+      </div>
     </v-card>
   </v-dialog>
 
   <v-dialog v-model="confirmClose" max-width="250px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="警告"
         text="确认关闭吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="confirmCloseAddForm">
@@ -371,10 +382,11 @@ export default defineComponent({
 
   <v-dialog v-model="updateConfirmCloseVisible" max-width="250px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="警告"
         text="确认关闭吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="confirmCloseUpdateForm">
@@ -390,10 +402,11 @@ export default defineComponent({
 <!--  提交项目确认框-->
   <v-dialog v-model="confirmCommit" max-width="350px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="警告"
         text="提交后将无法修改项目信息，确认要提交吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="commitProject">
@@ -409,10 +422,11 @@ export default defineComponent({
 <!--  修改项目提示框-->
   <v-dialog v-model="confirmUpdate" max-width="350px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="提示"
         text="确认要修改吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="updateProject">
@@ -428,10 +442,11 @@ export default defineComponent({
   <!--  修改并提交项目确认框-->
   <v-dialog v-model="updateAndCommitProjectVisible" max-width="350px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="警告"
         text="提交后将无法修改项目信息，确认要提交吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="updateAndCommitProject">
@@ -447,10 +462,11 @@ export default defineComponent({
 <!--  删除项目确认框-->
   <v-dialog v-model="deleteProjectConfirmVisible" max-width="350px">
     <v-alert
-        color="warning"
+        :color="FrameWorkColor.Dangerous"
         icon="$warning"
         title="警告"
         text="确认删除此项目吗？"
+        style="color:white"
     >
       <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
         <v-btn variant="text" @click="deleteProject">
@@ -468,6 +484,8 @@ export default defineComponent({
         :text="errorAddMessage"
         title="错误"
         type="error"
+        :color="FrameWorkColor.Waring"
+        style="color:white"
     ></v-alert>
   </v-dialog>
   <v-dialog v-model="successMessageVisible" max-width="250px">
@@ -475,6 +493,8 @@ export default defineComponent({
         :text="successMessage"
         title="成功"
         type="success"
+        :color="FrameWorkColor.Success"
+        style="color:white"
     ></v-alert>
   </v-dialog>
 
@@ -487,8 +507,14 @@ export default defineComponent({
   background-color: #e3fdfd;
   border-radius: 8px;       /* 可选，调整圆角 */
 }
+.button-container {
+  display: flex;           /* 使用 Flexbox 布局 */
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;               /* 设置按钮之间的距离 */
+  margin-top: 16px;        /* 按钮容器与其他内容的间距 */
+}
 .custom-submit-btn {
-  background-color: #71c9ce; /* 背景颜色 */
   color: white;             /* 字体颜色 */
   border-radius: 4px;       /* 圆角样式 */
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
@@ -500,7 +526,6 @@ export default defineComponent({
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
 }
 .custom-cancel-btn{
-  background-color: #f6416c; /* 背景颜色 */
   color: white;             /* 字体颜色 */
   border-radius: 4px;       /* 圆角样式 */
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
@@ -509,6 +534,27 @@ export default defineComponent({
   background-image: linear-gradient(-225deg, #FFFEFF 0%, #D7FFFE 100%);
   padding: 20px; /* 添加适当的内边距 */
 }
+.project-management-container {
+  padding: 20px;
+}
 
+.page-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.add-button-container {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.project-table {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
 
 </style>
