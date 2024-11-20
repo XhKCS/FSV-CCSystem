@@ -37,7 +37,7 @@ export default defineComponent({
       successMessage: '',
       warningMessage: '',
       selectedProject: null,
-      editForm: {},
+      editForm: {} as Project,
       evaluatorList:[],
 
       testUser:{
@@ -265,7 +265,8 @@ export default defineComponent({
         </template>
         <!-- 防止内容过长，用卡片展示 -->
         <template v-slot:item.functionDescription="{ item }">
-          <v-card style="max-width: 450px; margin: 0;" :text="item.functionDescription"></v-card>
+          <v-card style="max-width: 450px; margin: 0;" :text="item.functionDescription" variant="flat">
+          </v-card>
         </template>
         <!-- 自定义操作列 -->
         <template v-slot:item.actions="{ item }">
