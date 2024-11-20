@@ -21,20 +21,10 @@ const routes=[
             {path: "assessProjectManagement", component: AssessProjectManagementFrame},
             {path:"computeFP",component: ComputeFrame},
             {path: "projectManagement", component: ProjectManagement},
+            {path: "riskAssessment", component: RiskAssessment},
+            {path: "riskCalculation", component: RiskCalculation},
         ]
-    },
-    {
-        path:"/start",
-        component: StartFrame,
-    }
-    {path:"/greeting",component: GreetingFrame},
-    {path:"/manageProjectFun",component: ManageProjectFunctionFrame},
-    {path:"/computeProject",component: ComputeFrame},
-    {path: "/assessProjectManagement", component: AssessProjectManagementFrame},
-    {path:"/computeFP",component: ComputeFrame},
-    {path:"/riskAssessment",component: RiskAssessment},
-    {path:"/riskCalculation",component: RiskCalculation},
-]
+    },]
 const router = createRouter({
     history: createWebHashHistory(),
     routes,

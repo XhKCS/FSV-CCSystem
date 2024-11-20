@@ -131,7 +131,7 @@ const dialog = ref(true)
       },
 
     toCalculate(){
-      router.push('/riskCalculation');
+      router.push('/mainFrame/riskCalculation');
     },
 
 async sumbitNewRisk() {
