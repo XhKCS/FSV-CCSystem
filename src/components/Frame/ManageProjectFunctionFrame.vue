@@ -146,6 +146,7 @@ const resetAddForm = (): void => {
 };
 const closeAddForm=(): void => {
   addFormVisible.value = false
+  resetAddForm()
 }
 const currentProject = ref<Project>({})
 const funTypes=['ILF','EIF','EI','EO','EQ']
