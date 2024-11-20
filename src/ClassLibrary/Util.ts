@@ -63,7 +63,7 @@ export interface AtomicFunction{
 
 export const FunctionType={
     ILF:"ILF",
-    ELF:"ELF",
+    EIF:"EIF",
     EI:"EI",
     EO:"EO",
     EQ:"EQ"
