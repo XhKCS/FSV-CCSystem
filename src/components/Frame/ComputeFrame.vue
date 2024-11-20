@@ -141,7 +141,7 @@ onMounted(()=>{
         </v-timeline-item>
       </v-timeline>
       <div style="">
-        <div v-if="stepIndex===1" >
+        <div v-if="projectFpAfDetail.methodType===1" >
           <div style="width: 100%;margin-left: 5%;margin-top: 4%">
             <v-row v-for="(item,index1) in GSCVa" align="start" style="height: 120px;" no-gutters>
               <v-col v-for="(i,index2) in item" :key="index2">
@@ -157,7 +157,7 @@ onMounted(()=>{
           </div>
           <v-btn prepend-icon="mdi-check-outline" style="margin-left: 95%" @click="confirmCal"> 确认</v-btn>
         </div>
-        <div v-if="stepIndex===2" >
+        <div v-if="projectFpAfDetail.methodType===2" >
           <div style="width: 100%;margin-left: 5%;margin-top: 4%">
             <div style="display: grid;width: 40%;margin-left: 25%" >
               <v-menu>
