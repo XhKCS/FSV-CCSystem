@@ -9,6 +9,7 @@ import mitt from "mitt";
 import router from "@/components/Router";
 import Axios from "axios";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
+import type {Project} from "@/ClassLibrary/Util";
 Axios.defaults.withCredentials = true
 
 const emitter = mitt()
@@ -36,7 +37,7 @@ export default defineComponent({
       successMessage: '',
       warningMessage: '',
       selectedProject: null,
-      editForm: {},
+      editForm: {} as Project,
       evaluatorList:[],
 
       testUser:{
@@ -58,7 +59,7 @@ export default defineComponent({
         { key: 'state', title: '状态'},
         { key: 'actions', title: '操作', sortable: false},
       ],
-      project: [],
+      projects: [] as Project[],
       newProject: {
         projectName: '',
         evaluatorName: '',
@@ -85,8 +86,8 @@ export default defineComponent({
     showProjectData(){
       axios.post("http://localhost:8080/project/listAll").then(res=>{
         if(res.data.msg === "查询成功"){
-          this.project = res.data.projectList;
-          console.log(this.project);
+          this.projects = res.data.projectList;
+          console.log(this.projects);
         }else{
           console.log("查询失败");
         }
@@ -255,12 +256,17 @@ export default defineComponent({
     <v-card title="项目列表" class="project-table" flat>
       <v-data-table
           :headers="headers"
-          :items="project"
+          :items="projects"
           item-value="projectId"
       >
         <!-- 自定义状态列 -->
         <template v-slot:item.state="{ item }">
           {{ getStatusText(item.state) }}
+        </template>
+        <!-- 防止内容过长，用卡片展示 -->
+        <template v-slot:item.functionDescription="{ item }">
+          <v-card style="max-width: 450px; margin: 0;" :text="item.functionDescription" variant="flat">
+          </v-card>
         </template>
         <!-- 自定义操作列 -->
         <template v-slot:item.actions="{ item }">

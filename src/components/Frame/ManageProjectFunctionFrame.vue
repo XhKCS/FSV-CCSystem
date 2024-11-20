@@ -17,6 +17,7 @@ const tableHeader=[
   { title: '功能ID', key: 'id',value:"functionId" },
   { title: '功能名称', key: 'name',value:"functionName" },
   { title: '功能类型', key: 'type',value: "functionType" },
+  { title: '功能复杂度', key: 'complexity',value: "complexity" },
   { title: 'fp', key: 'fp' ,value: "fp"},
   { title: '操作', key: 'actions', sortable: false }
 ]

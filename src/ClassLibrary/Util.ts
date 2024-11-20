@@ -49,7 +49,7 @@ export interface Project {
 
 export interface AtomicFunction{
     //自增
-    functionId?:number,
+    functionId:number,
     //不能重名
     functionName:string,
     //所属项目的Id
