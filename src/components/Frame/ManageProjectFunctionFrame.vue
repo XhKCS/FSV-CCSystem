@@ -100,10 +100,10 @@ const editFunction=():void=>{
 }
 const resetEditForm=():void => {
   editFunctionForm.functionId='',
-      editFunctionForm.functionName='',
-      editFunctionForm.functionType='',
-      editFunctionForm.belongProjectId='',
-      editFunctionForm.complexity=''
+  editFunctionForm.functionName='',
+  editFunctionForm.functionType='',
+  editFunctionForm.belongProjectId='',
+  editFunctionForm.complexity=''
 }
 const confirmCloseEditForm=():void=>{
   confirmCloseEditFunctionVisible.value=false
@@ -201,7 +201,7 @@ const loadFunction = ():void=>{
         </template>
       </v-dialog>
 
-      <!--      修改功能点表单-->
+<!--      修改功能点表单-->
       <v-dialog  max-width="700" v-model="functionEditVisible">
         <template v-slot:default="">
           <v-card class="background-addForm">
@@ -259,7 +259,7 @@ const loadFunction = ():void=>{
     </div>
   </div>
 
-  <!--  错误提示框-->
+<!--  错误提示框-->
   <v-dialog v-model="errorMessageVisible" max-width="250px">
     <v-alert
         :text="errorMessage"
@@ -269,7 +269,7 @@ const loadFunction = ():void=>{
         style="color:white"
     ></v-alert>
   </v-dialog>
-  <!--  操作成功提示框-->
+<!--  操作成功提示框-->
   <v-dialog v-model="successMessageVisible" max-width="250px">
     <v-alert
         :text="successMessage"
@@ -280,7 +280,7 @@ const loadFunction = ():void=>{
     ></v-alert>
   </v-dialog>
 
-  <!--  关闭编辑提示框-->
+<!--  关闭编辑提示框-->
   <v-dialog v-model="confirmCloseEditFunctionVisible" max-width="400px">
     <v-alert
         :color="FrameWorkColor.Dangerous"

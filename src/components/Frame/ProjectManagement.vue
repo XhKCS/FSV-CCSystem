@@ -32,6 +32,12 @@ export default defineComponent({
       warningMessage: '',
       selectedProject: null,
       editForm: {} as Project,
+      evaluatorList:[],
+
+      testUser:{
+        belongCompany: "腾讯",
+      },
+
       headers: [
         {
           align: 'start',
@@ -81,6 +87,15 @@ export default defineComponent({
         }
       })
     },
+    getStatusText(statusCode: number) {
+      const statusMap = {
+        1: "待提交",
+        2: "功能点待评估",
+        3: "综合造价待评估",
+        4: "综合造价评估完成"
+      };
+      return statusMap[statusCode] || "未知状态";
+    },
     saveProject(){
       if(this.newProject.projectName === '' || this.newProject.evaluatorName === '' || this.newProject.functionDescription === ''){
         this.errorAddMessage = "不能有信息为空";
@@ -91,7 +106,11 @@ export default defineComponent({
             this.successMessage = res.data.msg;
             this.successMessageVisible = true;
             this.AddFormVisible = false;
-            // emitter.emit('reload');
+            this.newProject = {
+              projectName: '',
+              evaluatorName: '',
+              functionDescription: '',
+            };
             this.showProjectData();
           }else{
             this.errorAddMessage = res.data.msg;
@@ -109,7 +128,6 @@ export default defineComponent({
         if(res.data.isOk === true){
           this.successMessage = res.data.msg;
           this.successMessageVisible = true;
-          // emitter.emit('reload');
           this.showProjectData();
         }else{
           this.errorAddMessage = res.data.msg;
@@ -123,30 +141,36 @@ export default defineComponent({
         if(res.data.isOk === true){
           this.successMessage = res.data.msg;
           this.successMessageVisible = true;
-          // emitter.emit('reload');
+          this.confirmUpdate = false;
+          this.editFormVisible = false;
           this.showProjectData();
         }else{
           this.errorAddMessage = res.data.msg;
           this.errorAddMessageVisible = true;
         }
-
       })
     },
     updateAndCommitProject(){
-      this.updateProject();
-      axios.post("http://localhost:8080/project/commitBasicInfo", this.editForm).then(res=>{
+      axios.post("http://localhost:8080/project/updateBasicInfo", this.editForm).then(res=>{
         if(res.data.isOk === true){
-          this.successMessage = res.data.msg;
-          this.successMessageVisible = true;
-          // emitter.emit('reload');
+          axios.post("http://localhost:8080/project/commitBasicInfo", this.editForm).then(res=>{
+            if(res.data.isOk === true){
+              this.successMessage = res.data.msg;
+              this.successMessageVisible = true;
+              this.editFormVisible = false;
+              this.updateAndCommitProjectVisible = false;
+              this.showProjectData();
+            }else{
+              this.errorAddMessage = res.data.msg;
+              this.errorAddMessageVisible = true;
+            }
+          })
           this.showProjectData();
         }else{
           this.errorAddMessage = res.data.msg;
           this.errorAddMessageVisible = true;
         }
       })
-
-
     },
     showProjectEdit(item){
       this.editForm = {...item};
@@ -189,8 +213,8 @@ export default defineComponent({
       axios.post("http://localhost:8080/project/deleteById", this.selectedProject).then(res=>{
         if(res.data.isOk === true){
           this.successMessage = res.data.msg;
+          this.deleteProjectConfirmVisible = false;
           this.successMessageVisible = true;
-          // emitter.emit('reload');
           this.showProjectData();
         }else{
           this.errorAddMessage = res.data.msg;
@@ -199,13 +223,13 @@ export default defineComponent({
       })
     }
 
-
-
   },
   mounted(){
     this.showProjectData();
-    emitter.on('reload',()=>{
-      location.reload();
+    axios.post("http://localhost:8080/user/listEvaluatorsByCompany", this.testUser).then(res=>{
+      this.evaluatorList = res.data.userList;
+      console.log(this.evaluatorList);
+      console.log(res.data.msg);
     })
   }
 
@@ -228,12 +252,13 @@ export default defineComponent({
         :items="projects"
         item-value="projectId"
     >
+      <!-- 自定义状态列 -->
       <template v-slot:item.state="{ item }">
-        <v-label v-if="item.state==1" text="未提交"></v-label>
-        <v-label v-if="item.state==2" text="已提交"></v-label>
+        {{ getStatusText(item.state) }}
       </template>
+      <!-- 防止内容过长，用卡片展示 -->
       <template v-slot:item.functionDescription="{ item }">
-       <v-card style="max-width: 400px; margin: 0;" :text="item.functionDescription"></v-card>
+        <v-card style="max-width: 400px; margin: 0;" :text="item.functionDescription"></v-card>
       </template>
       <!-- 自定义操作列 -->
       <template v-slot:item.actions="{ item }">
@@ -270,7 +295,7 @@ export default defineComponent({
     </v-data-table>
   </v-card>
 
-  <!--  添加项目表单-->
+<!--  添加项目表单-->
   <v-dialog v-model="AddFormVisible" max-width="500px">
     <v-card class="background-addForm">
       <v-card-title>添加项目</v-card-title>
@@ -281,11 +306,11 @@ export default defineComponent({
               label="项目名称"
               required
           ></v-text-field>
-          <v-text-field
-              v-model="newProject.evaluatorName"
+          <v-select
               label="评估师"
-              required
-          ></v-text-field>
+              :items="evaluatorList.map(evaluator => evaluator.userName)"
+              v-model="newProject.evaluatorName"
+          ></v-select>
           <v-textarea
               v-model="newProject.functionDescription"
               label="项目描述"
@@ -311,11 +336,11 @@ export default defineComponent({
               label="项目名称"
               required
           ></v-text-field>
-          <v-text-field
-              v-model="editForm.evaluatorName"
+          <v-select
               label="评估师"
-              required
-          ></v-text-field>
+              :items="evaluatorList.map(evaluator => evaluator.userName)"
+              v-model="editForm.evaluatorName"
+          ></v-select>
           <v-textarea
               v-model="editForm.functionDescription"
               label="项目描述"
@@ -367,7 +392,7 @@ export default defineComponent({
     </v-alert>
   </v-dialog>
 
-  <!--  提交项目确认框-->
+<!--  提交项目确认框-->
   <v-dialog v-model="confirmCommit" max-width="350px">
     <v-alert
         color="warning"
@@ -386,7 +411,7 @@ export default defineComponent({
     </v-alert>
   </v-dialog>
 
-  <!--  修改项目提示框-->
+<!--  修改项目提示框-->
   <v-dialog v-model="confirmUpdate" max-width="350px">
     <v-alert
         color="warning"
@@ -424,7 +449,7 @@ export default defineComponent({
     </v-alert>
   </v-dialog>
 
-  <!--  删除项目确认框-->
+<!--  删除项目确认框-->
   <v-dialog v-model="deleteProjectConfirmVisible" max-width="350px">
     <v-alert
         color="warning"
