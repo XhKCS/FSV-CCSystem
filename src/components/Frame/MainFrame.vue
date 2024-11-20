@@ -27,9 +27,9 @@
               <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
             </template>
             <v-list>
-              <v-list-item v-for="projects in myProject" @click="jumpTo(n,project.projectName,project.projectId)">
+              <v-list-item v-for="project in myProject" @click="jumpTo(n,project.projectName,project.projectId)">
                 <v-list-item-title>
-                  {{projects.projectName}}
+                  {{project.projectName}}
                 </v-list-item-title>
               </v-list-item>
             </v-list>

@@ -1,5 +1,25 @@
 <style scoped>
-
+.button-container {
+  display: flex;           /* 使用 Flexbox 布局 */
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;               /* 设置按钮之间的距离 */
+  margin-top: 16px;        /* 按钮容器与其他内容的间距 */
+}
+.custom-cancel-btn{
+  color: white;             /* 字体颜色 */
+  border-radius: 4px;       /* 圆角样式 */
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
+}
+.custom-submit-btn {
+  color: white;             /* 字体颜色 */
+  border-radius: 4px;       /* 圆角样式 */
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
+}
+.background-dialog {
+  background-image: linear-gradient(-225deg, #FFFEFF 0%, #D7FFFE 100%);
+  padding: 20px; /* 添加适当的内边距 */
+}
 </style>
 
 <template>
@@ -26,16 +46,18 @@
                     :items="projectList"
                     :headers="projectTableHeaders"
                     :search="tableSearch"
-                    v-model="multipleSelected"
                     height="500"
       >
         <template v-slot:item.state="{ item }">
-          <div v-if="item.state==2">待评估</div>
-          <div v-if="item.state==3">已评估</div>
+          <div v-if="item.state==2">未提交功能点评估</div>
+          <div v-if="item.state==3">已提交功能点评估</div>
         </template>
 
         <template v-slot:item.actions="{ item }" >
-          <v-btn  variant="text"
+          <v-btn
+              variant="plain"
+              color="primary"
+              prepend-icon="mdi-pencil"
               style="width: min-content; font-size: 14px;
               margin-left: -10px; color: blue"
               @click="viewAssessDetails(item)"
@@ -51,10 +73,11 @@
         width="auto"
     >
       <v-card
-          max-width="700"
-          max-height="700"
+          width="600"
+          max-height="720"
           prepend-icon="mdi-update"
           title="查看项目功能点评估详情"
+          class="background-dialog"
       >
         <p style="margin: 15px;">
           <v-label style="font-size: 18px; font-weight: bolder; margin-right: 15px;">项目名称：</v-label>
@@ -102,12 +125,14 @@
               </div>
               <div v-else>
                 <v-label style="margin-top: 10px;">项目子功能列表如下：</v-label>
-                <v-data-table
-                    :items="selectedFunctionList"
-                    :headers="functionTableHeaders"
-                    hide-default-footer
-                >
-                </v-data-table>
+                <div style="height: 150px; overflow-y: auto; overflow-x: hidden;">
+                  <v-data-table
+                      :items="selectedFunctionList"
+                      :headers="functionTableHeaders"
+                      hide-default-footer
+                  >
+                  </v-data-table>
+                </div>
               </div>
             </v-tabs-window-item>
 
@@ -132,13 +157,13 @@
                   <p>
                     <v-label style="margin-top: 5px; font-weight: bold;">14项GSC权值：</v-label>
                   </p>
-                  <v-infinite-scroll max-height="200">
+                  <div style="height: 120px; overflow-y: auto; overflow-x: hidden">
                     <div v-for="(item, index) in gscItems" style="margin-left: 15px;">
                         <v-label>{{item}}</v-label>
                         <v-label> : </v-label>
                         <v-label style="margin-left: 10px;">{{selectedFpAf.gscValues.charAt(index)}}</v-label>
                     </div>
-                  </v-infinite-scroll>
+                  </div>
                 </div>
                 <div v-if="selectedFpAf.methodType==2">
                   <v-label>规模变更调整因子：</v-label>
@@ -150,41 +175,75 @@
         </v-card>
 
         <template v-slot:actions>
-          <div slot="footer" style="align-content: center; margin-top: 10px;">
+          <div slot="footer" style="align-content: center; margin-top: 10px; margin-left: auto; margin-right: auto;">
             <v-btn
                 variant="outlined"
-                text="修改功能结构评估"
+                prepend-icon="mdi-pencil"
+                text="修改功能结构"
                 @click="toFunctionManagement"
-                style="margin-right: 30px;"
+                style="margin-right: 30px; "
+                class="custom-submit-btn"
+                color="primary"
             ></v-btn>
             <v-btn
                 variant="outlined"
-                text="修改调整因子评估"
+                prepend-icon="mdi-pencil"
+                text="修改调整因子"
                 @click="toFpAfCompute"
-                style="margin-right: 30px;"
+                style="margin-right: 30px; "
+                class="custom-submit-btn"
+                color="primary"
             ></v-btn>
             <v-btn
                 variant="outlined"
+                prepend-icon="mdi-upload"
                 text="提交评估结果"
-                @click="commitFpEvaluation"
-                style="margin-right: 170px;"
+                @click="openCommitConfirm"
+                class="custom-submit-btn"
+                color="primary"
             ></v-btn>
           </div>
         </template>
       </v-card>
     </v-dialog>
 
-    <v-alert type="success" v-model="isShowSuccessAlert" prominent closable
-             position="relative"  :text="alertSuccessMessage" density="compact"
-             style="max-width: 400px;" variant="plain"
-    >
-    </v-alert>
-    <v-alert type="error" v-model="isShowErrorAlert" prominent closable
-             position="relative" :text="alertErrorMessage" density="compact"
-             style="max-width: 400px;" variant="text"
-    >
-    </v-alert>
+    <!--  提交项目确认框-->
+    <v-dialog v-model="confirmCommit" max-width="350px">
+      <v-alert
+          color="warning"
+          icon="$warning"
+          title="警告"
+          text="确认要提交当前功能点评估结果吗？"
+      >
+        <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
+          <v-btn variant="text" @click="commitFpEvaluation">
+            是
+          </v-btn>
+          <v-btn variant="text" @click="confirmCommit = false">
+            否
+          </v-btn>
+        </div>
+      </v-alert>
+    </v-dialog>
 
+<!--    <v-alert type="success" v-model="successMessageVisible" prominent closable-->
+<!--             position="relative" :text="successMessage" density="compact"-->
+<!--             style="max-width: 400px;" variant="plain"-->
+<!--    ></v-alert>-->
+    <v-dialog v-model="errorMessageVisible" max-width="250px">
+      <v-alert
+          :text="errorMessage"
+          title="错误"
+          type="error"
+      ></v-alert>
+    </v-dialog>
+    <v-dialog v-model="successMessageVisible" max-width="250px">
+        <v-alert
+            :text="successMessage"
+            title="成功"
+            type="success"
+        ></v-alert>
+    </v-dialog>
 
   </div>
 </template>
@@ -195,13 +254,17 @@ import Axios from 'axios'
 import {type FpAfDetail, loadUser, type Project, type User} from "@/ClassLibrary/Util";
 import { useRouter, useRoute } from 'vue-router'
 import router from "@/components/Router";
-// const router = useRouter()
-const route = useRoute()
+import {FrameWorkColor} from "@/ClassLibrary/Theme";
 
 // 携带cookie信息,保持session的一致性
 Axios.defaults.withCredentials = true;
 
 export default {
+  computed: {
+    FrameWorkColor() {
+      return FrameWorkColor
+    }
+  },
   setup() {
 
   },
@@ -253,13 +316,14 @@ export default {
         "多场所",
         "支持变更",
       ],
-      isShowSuccessAlert: false,
-      alertSuccessMessage: "",
-      isShowErrorAlert: false,
-      alertErrorMessage: "",
+      successMessageVisible: false,
+      successMessage: "",
+      errorMessageVisible: false,
+      errorMessage: "",
       currentTab: "",
+      confirmCommit: false,
+
       tableSearch: "",
-      multipleSelected: [],
     }
   },
 
@@ -311,10 +375,10 @@ export default {
       //     router.push({path:"/ManageProjectFun"});
       //   }
       // })
-      router.push({path:"/manageProjectFun", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
+      router.push({path:"/mainFrame/manageProjectFun", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
     toFpAfCompute() {
-      router.push({path:"/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
+      router.push({path:"/mainFrame/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
     commitFpEvaluation() {
       Axios.post("http://localhost:8080/project/commitFpEvaluation", {
@@ -327,20 +391,31 @@ export default {
         } else {
           this.showErrorAlert(res.data.msg)
         }
+        this.confirmCommit = false;
       })
     },
+    openCommitConfirm() {
+      if (this.selectedProject.state > 2) {
+        this.showErrorAlert("该项目已提交功能点评估，不能再次提交！")
+        return;
+      }
+      this.confirmCommit = true;
+    },
     showSuccessAlert(message: string) {
-      this.alertSuccessMessage = message;
-      this.isShowSuccessAlert = true;
+      this.successMessage = message;
+      this.successMessageVisible = true;
       setTimeout(() => {
-        this.isShowSuccessAlert = false
-      },1500)
+        this.successMessageVisible = false
+      },2400)
     },
     showErrorAlert(message: string) {
-      this.alertErrorMessage = message;
-      this.isShowErrorAlert = true;
+      this.errorMessage = message;
+      this.errorMessageVisible = true;
 
     },
+    onLoad() {
+      console.log("已滚动到底部")
+    }
   }
 }
 </script>
