@@ -232,6 +232,9 @@ export default defineComponent({
         <v-label v-if="item.state==1" text="未提交"></v-label>
         <v-label v-if="item.state==2" text="已提交"></v-label>
       </template>
+      <template v-slot:item.functionDescription="{ item }">
+       <v-card style="max-width: 400px; margin: 0;" :text="item.functionDescription"></v-card>
+      </template>
       <!-- 自定义操作列 -->
       <template v-slot:item.actions="{ item }">
         <td class="actions">
