@@ -45,9 +45,9 @@
       <router-view  :key="$route.fullPath">
 
       </router-view>
-      <!--      <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员" image="https://vuetifyjs.b-cdn.net/docs/images/logos/v.png" v-else>-->
-      <!--          <v-progress-circular color="primary" indeterminate></v-progress-circular>-->
-      <!--      </v-empty-state>-->
+<!--      <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员" image="https://vuetifyjs.b-cdn.net/docs/images/logos/v.png" v-else>-->
+<!--          <v-progress-circular color="primary" indeterminate></v-progress-circular>-->
+<!--      </v-empty-state>-->
       <!-- 主页面放这里面  -->
     </v-main>
     <v-footer app height="72">
@@ -68,16 +68,13 @@ import type {Project, User} from "@/ClassLibrary/Util";
 
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
-const currentUser =ref<User>( {
-  userName: "李四",
-  userType: 2,
-  belongCompany: "腾讯",
-})
+const currentUser =ref<User>()
 const handleSelf=(index:number)=>{
   if(index===1){
-    router.push("/start")
+    Axios.post("http://localhost:8080/user/logout").then((res)=>{
+      router.push("/start")
+    })
   }
-
 }
 const myProject=ref([])
 const selfMessageSelections=['个人中心','退出']
@@ -118,7 +115,6 @@ const jumpTo=(n,projectName,projectId)=>{
       }
     })
   }
-
   isLoadingComplete.value=false
   setTimeout(()=>{
     isLoadingComplete.value=true
@@ -128,13 +124,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  Axios.post("http://localhost:8080/project/listByEvaluator",{
-    "evaluatorName":currentUser.value.userName,
-  }).then((res) => {
-    myProject.value=res.data.projectList;
-  })
-  router.push({
-    path:"/mainFrame/greeting"
+  Axios.post("http://localhost:8080/user/load",{}).then((res)=>{
+    currentUser.value=res.data.user
+    Axios.post("http://localhost:8080/project/listByEvaluator",{
+      "evaluatorName":currentUser.value.userName,
+    }).then((res) => {
+      myProject.value=res.data.projectList;
+    })
   })
 });
 </script>

@@ -4,7 +4,7 @@ import MainTemplate from "@/components/Frame/MainFrame.vue";
 import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
 import StartFrame from "@/components/Frame/StartFrame.vue";
 import router from "@/components/Router";
-router.push("/mainFrame/greeting")
+router.push("/start")
 
 </script>
 
