@@ -67,16 +67,13 @@ import Axios from "axios";
 import type {Project, User} from "@/ClassLibrary/Util";
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
-const currentUser =ref<User>( {
-  userName: "李四",
-  userType: 2,
-  belongCompany: "腾讯",
-})
+const currentUser =ref<User>()
 const handleSelf=(index:number)=>{
   if(index===1){
-    router.push("/start")
+    Axios.post("http://localhost:8080/user/logout").then((res)=>{
+      router.push("/start")
+    })
   }
-
 }
 const myProject=ref([])
 const selfMessageSelections=['个人中心','退出']
@@ -117,7 +114,6 @@ const jumpTo=(n,projectName,projectId)=>{
       }
     })
   }
-
   isLoadingComplete.value=false
   setTimeout(()=>{
     isLoadingComplete.value=true
@@ -127,13 +123,13 @@ onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
   },2000)
-  Axios.post("http://localhost:8080/project/listByEvaluator",{
-    "evaluatorName":currentUser.value.userName,
-  }).then((res) => {
-       myProject.value=res.data.projectList;
-  })
-  router.push({
-    path:"/mainFrame/greeting"
+  Axios.post("http://localhost:8080/user/load",{}).then((res)=>{
+    currentUser.value=res.data.user
+    Axios.post("http://localhost:8080/project/listByEvaluator",{
+      "evaluatorName":currentUser.value.userName,
+    }).then((res) => {
+      myProject.value=res.data.projectList;
+    })
   })
 });
 </script>

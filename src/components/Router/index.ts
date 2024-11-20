@@ -6,7 +6,6 @@ import AssessProjectManagementFrame from "@/components/Frame/AssessProjectManage
 import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
 import StartFrame from "@/components/Frame/StartFrame.vue";
 import MainFrame from "@/components/Frame/MainFrame.vue";
-import SubBeforeLoginFrame from "@/components/Frame/SubBeforeLoginFrame.vue";
 
 const routes=[
     {
