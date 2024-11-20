@@ -2,7 +2,19 @@
   <v-app  id="inspire" >
     <v-app-bar class="px-3" :color="FrameWorkColor.Elysia" flat height="72">
       <v-spacer></v-spacer>
-      <v-avatar image="https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg" size="50"></v-avatar>
+      <v-menu>
+        <template v-slot:activator="{props}">
+          <v-avatar v-bind="props" image="https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg" size="50"></v-avatar>
+        </template>
+        <v-list>
+          <v-list-item v-for="(item,index) in selfMessageSelections">
+            <v-list-item-title @click="handleSelf(index)">
+              {{item}}
+            </v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
+
     </v-app-bar>
     <v-navigation-drawer :color="FrameWorkColor.Elysia" rail>
       <v-avatar class="d-block text-center mx-auto mt-4" :color="FrameWorkColor.Morax" size="36"></v-avatar>
@@ -60,24 +72,31 @@ const currentUser =ref<User>( {
   userType: 2,
   belongCompany: "腾讯",
 })
+const handleSelf=(index:number)=>{
+  if(index===1){
+    router.push("/start")
+  }
+
+}
 const myProject=ref([])
+const selfMessageSelections=['个人中心','退出']
 const jumpTo=(n,projectName,projectId)=>{
   selectedIndex.value=n
   if(n===1){
     router.push(
         {
-          path:"/greeting"
+          path:"/mainFrame/greeting"
         }
     )
   }
   else if(n===2){
     router.push({
-      path:"/assessProjectManagement"
+      path:"/mainFrame/assessProjectManagement"
     })
   }
   else if(n===3){
     router.push({
-      path:"/manageProjectFun",
+      path:"/mainFrame/manageProjectFun",
       query: {
         projectName: projectName ,
         projectId:projectId
@@ -86,12 +105,12 @@ const jumpTo=(n,projectName,projectId)=>{
   }
   else if(n===5){
     router.push({
-      path:"/projectManagement"
+      path:"/mainFrame/projectManagement"
     })
   }
   else{
     router.push({
-      path:"/computeFP",
+      path:"/mainFrame/computeFP",
       query: {
         projectName: projectName ,
         projectId:projectId
@@ -114,7 +133,7 @@ onMounted(() => {
        myProject.value=res.data.projectList;
   })
   router.push({
-    path:"/greeting"
+    path:"/mainFrame/greeting"
   })
 });
 </script>
