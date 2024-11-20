@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 
-import {ref} from "vue";
+import {onMounted, ref} from "vue";
 import router from "@/components/Router";
 import {type FpAfDetail, FpAfMethod} from "@/ClassLibrary/Util";
 import Axios from "axios";
@@ -23,6 +23,7 @@ const projectId = ref(parseInt(router.currentRoute.value.query.projectId))
 const GSCLue = ref(GSCVa.map(() => new Array(GSCVa[0].length).fill('0')));
 const isSelfEnter=ref(true);
 const selectMode=ref(true);
+const comfirmAlert=ref(false);
 const sfValue=ref(2)
 const projectFpAfDetail = ref<FpAfDetail>(
     {
@@ -61,11 +62,16 @@ const confirmCal=()=>{
     }
     projectFpAfDetail.value.gscValues=GSCVALUE
     Axios.post("http://localhost:8080/fpAf/createOrUpdate",projectFpAfDetail.value).then((res) => {
+      if(res.data.isOk){
+        comfirmAlert.value=true
+      }
       console.log(res)
     })
   }else{
     Axios.post("http://localhost:8080/fpAf/createOrUpdate",projectFpAfDetail.value).then((res) => {
-      console.log(res)
+      if(res.data.isOk){
+        comfirmAlert.value=true
+      }
     })
   }
 }
@@ -81,6 +87,26 @@ const changeGSCLue=(i,j,val)=>{
 
 
 const stepIndex=ref(computeMethods.indexOf(changeTypeToString(projectFpAfDetail.value.methodType))+1)
+
+onMounted(()=>{
+  Axios.post("http://localhost:8080/fpAf/getByProjectId",{"projectId":projectId.value}).then((res) => {
+
+    if(res.data.msg==="查询成功"){
+      projectFpAfDetail.value=res.data.fpAf
+      var k=0;
+      for(var i=0;i<GSCLue.value.length;i++){
+        for(var j=0;j<GSCLue.value[i].length;j++){
+          GSCLue.value[i][j]=projectFpAfDetail.value.gscValues[k]
+          k++
+        }
+      }
+    }
+    else{
+
+    }
+  })
+})
+
 </script>
 
 <template>
@@ -123,7 +149,7 @@ const stepIndex=ref(computeMethods.indexOf(changeTypeToString(projectFpAfDetail.
                   <template v-slot:activator="{ props: activatorProps }" >
                     <v-label v-bind="activatorProps">{{i}}</v-label>
                   </template>
-                  <v-btn v-for="j in 6" :key="j" :icon="a[j-1]" @click="changeGSCLue(index1,index2,j-1)"></v-btn>
+                    <v-btn v-for="j in 6" :key="j" :icon="a[j-1]" @click="changeGSCLue(index1,index2,j-1)"></v-btn>
                 </v-speed-dial>
                 <v-label style="margin-left: 19%">{{GSCLue[index1][index2]}}</v-label>
               </v-col>
@@ -160,6 +186,15 @@ const stepIndex=ref(computeMethods.indexOf(changeTypeToString(projectFpAfDetail.
       </div>
     </div>
   </div>
+  <v-dialog v-model="comfirmAlert" max-width="250px">
+    <v-alert
+    type="success"
+    >
+      <v-alert-title >成功</v-alert-title>
+      点击提示框外任意处退出
+    </v-alert>
+  </v-dialog>
+
 </template>
 
 <style scoped>

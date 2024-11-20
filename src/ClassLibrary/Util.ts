@@ -75,6 +75,7 @@ export const FunctionComplexity ={
     high:"高"
 }
 
+
 export interface FpAfDetail {
     //所属的项目的Id，与Project一对一
     belongProjectId: number,
@@ -92,6 +93,10 @@ export var FpAfMethod={
     GSC:1,
     SF:2
 }
+
+
+
+
 
 // 加载用户
 export const loadUser = (): Promise<User> => Axios.post("http://localhost:8080/user/load", {}, {
