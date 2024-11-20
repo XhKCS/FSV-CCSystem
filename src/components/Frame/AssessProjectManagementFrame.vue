@@ -103,7 +103,7 @@
           <v-label v-else>{{selectedProject.dfp}}</v-label>
         </p>
 
-        <!-- 详情标签页 -->
+        <!-- 功能点评估详情标签页 -->
         <v-card>
           <v-tabs
               v-if="selectedFunctionList!=null || selectedFpAf!=null"
