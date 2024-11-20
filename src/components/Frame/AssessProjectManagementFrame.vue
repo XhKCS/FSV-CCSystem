@@ -23,8 +23,17 @@
 </style>
 
 <template>
-  <div style="width: 85%; margin: 0 auto;"
-    class="main-container">
+  <div v-if="currentUser==null || currentUser==undefined">
+    <v-card
+      title="您还没有登录~  请先登录后再访问此页面"
+      :color="FrameWorkColor.Furina"
+      style="color: white; margin: 20px auto; width: 50%;"
+    >
+    </v-card>
+  </div>
+  <div  v-else  class="main-container"
+    style="width: 85%; margin: 20px auto;"
+    >
     <h3 style="text-align: center;">项目功能点数评估主页</h3>
     <v-card
         title="待评估项目列表"
@@ -46,7 +55,7 @@
                     :items="projectList"
                     :headers="projectTableHeaders"
                     :search="tableSearch"
-                    height="500"
+                    max-height="500"
       >
         <template v-slot:item.state="{ item }">
           <div v-if="item.state==2">未提交功能点评估</div>
@@ -66,6 +75,16 @@
           </v-btn>
         </template>
       </v-data-table>
+      <v-empty-state
+          v-if="projectList==null ||  projectList.length==0"
+      >
+        <v-card
+            title="您暂时没有待评估项目哦~"
+            :color="FrameWorkColor.BlackShoreKeeper"
+            style="color: white"
+        >
+        </v-card>
+      </v-empty-state>
     </v-card>
 
     <v-dialog
@@ -273,12 +292,8 @@ export default {
   },
   data() {
     return {
-      currentUser : {
-        userName: "李四",
-        userType: 2,
-        belongCompany: "腾讯",
-
-      } as User,
+      // 默认用户是null
+      currentUser : null as User,
       projectList: [] as Project[],
       projectTableHeaders: [
         {title: "项目名称", key: "name", value: "projectName"},
@@ -289,10 +304,10 @@ export default {
         {title: "调整后功能点数",key: "dfp", value: "dfp"},
         {title: "操作",key: "actions"},
       ],
-      selectedProject: {} as Project,
+      selectedProject: null as Project,
       viewDetails_dialogVisible: false,
       selectedFunctionList: [] as Function[],
-      selectedFpAf: {} as FpAfDetail,
+      selectedFpAf: null as FpAfDetail,
 
       functionTableHeaders: [
         {title: "子功能名称", key: "name", value: "functionName"},
@@ -332,8 +347,9 @@ export default {
       loadUser().then((user) => {
         if (user != null) {
           this.currentUser = user;
+          this.loadProjects();
         }
-        this.loadProjects();
+        console.log(this.currentUser)
       });
     },
     loadProjects() {
@@ -342,12 +358,13 @@ export default {
         }).then(res => {
           if (res.data.projectList != null) {
             this.projectList = res.data.projectList;
+            console.log(this.projectList)
           }
-          else {
-            Axios.post("http://localhost:8080/project/listAll").then((res2) => {
-              this.projectList = res2.data.projectList;
-            })
-          }
+          // else {
+          //   Axios.post("http://localhost:8080/project/listAll").then((res2) => {
+          //     this.projectList = res2.data.projectList;
+          //   })
+          // }
         });
     },
     viewAssessDetails(project: Project) {
