@@ -9,6 +9,7 @@ import StartFrame from "@/components/Frame/StartFrame.vue";
 import MainFrame from "@/components/Frame/MainFrame.vue";
 import RiskAssessment from "@/components/Frame/RiskAssessment.vue";
 import RiskCalculation from "@/components/Frame/RiskCalculation.vue";
+import Budget from "@/components/Frame/Budget.vue";
 
 const routes=[
     {
@@ -24,6 +25,7 @@ const routes=[
             {path: "riskAssessment", component: RiskAssessment},
             {path: "riskCalculation", component: RiskCalculation},
             {path: "assessProjectManagement2", component: AssessProjectManagement2},
+            {path:"/budget",component: Budget},
         ]
     },
     {
