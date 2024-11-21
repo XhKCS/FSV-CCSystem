@@ -1,12 +1,17 @@
 <script setup lang="ts">
 
 import MainTemplate from "@/components/Frame/MainFrame.vue";
+import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
+import StartFrame from "@/components/Frame/StartFrame.vue";
+import router from "@/components/Router";
+router.push("/start")
+
 </script>
 
 <template>
-  <MainTemplate>
+  <router-view>
 
-  </MainTemplate>
+  </router-view>
 </template>
 
 <style scoped>
