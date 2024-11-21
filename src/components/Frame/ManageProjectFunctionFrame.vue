@@ -34,6 +34,7 @@ const projectId=ref(parseInt(router.currentRoute.value.query.projectId))
 const complexity=ref("")
 const functionName=ref("")
 const functionType=ref("")
+const isLoadingCompleted=ref(false)
 const getColor=(value:string):string=>{
   if(value===FunctionType.EI||value===FunctionType.EO||value===FunctionType.EQ){
     return FrameWorkColor.Morax
@@ -161,13 +162,14 @@ const loadFunction = ():void=>{
     if (res.data.functionList != null) {
       functions.value = res.data.functionList;
     }
+    isLoadingCompleted.value=true
   })
 }
 </script>
 
 
 <template>
-  <div class="container fill-height " >
+  <div class="container fill-height " v-if="isLoadingCompleted" >
     <div class="header"  style=" margin-left: 50%;height: 15%">
       <v-label> 项目结构管理</v-label>
     </div>
@@ -260,7 +262,11 @@ const loadFunction = ():void=>{
       </v-data-table>
     </div>
   </div>
-
+  <div v-else>
+    <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员">
+      <v-progress-circular color="primary" indeterminate></v-progress-circular>
+    </v-empty-state>
+  </div>
 <!--  错误提示框-->
   <v-dialog v-model="errorMessageVisible" max-width="250px">
     <v-alert
@@ -341,7 +347,7 @@ const loadFunction = ():void=>{
         </v-btn>
       </div>
     </v-alert>
-  </v-dialog>>
+  </v-dialog>
 </template>
 
 <style scoped>

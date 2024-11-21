@@ -14,7 +14,7 @@ onMounted(() => {
 const show = ref(false)
 const status = ref(0)
 const newUser = ref<User>({
-  imgUrl: "https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg",
+  imgUrl: "https://github.com/MiyamizuSu/MyPicture/blob/main/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20241121215430.jpg?raw=true",
 } as User)
 const errorMessageVisible=ref(false)
 const successMessageVisible=ref(false)
@@ -70,10 +70,11 @@ const handleRegister = () => {
 
 <template>
   <v-app id="inspire">
-    <v-app-bar :color="FrameWorkColor.Elysia" class="px-3" flat height="40">
+    <v-app-bar :color="FrameWorkColor.Elysia" class="px-3" flat height="43">
+      <v-img src="https://github.com/MiyamizuSu/MyPicture/blob/main/%E9%80%A0%E4%BB%B7%E8%AF%84%E4%BC%B0%E7%B3%BB%E7%BB%9F_ba-style@nulla.top.png?raw=true" style="margin-left: -45%"></v-img>
     </v-app-bar>
-    <v-main>
-      <div class="main-container" style="display: flex; justify-content: center; align-items: center; height: 100vh">
+    <v-main style="background-image: url('https://github.com/MiyamizuSu/MyPicture/blob/main/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20241121214846.jpg?raw=true')">
+      <div class="main-container mt-4" style="display: flex; justify-content: center; align-items: center; ">
         <div class="main" >
           <v-card hover max-width="600" style="width: 600px;">
             <v-img cover height="200px" src="https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"></v-img>
@@ -93,23 +94,23 @@ const handleRegister = () => {
               <v-spacer></v-spacer>
             </v-card-actions>
             <v-scroll-x-transition mode="out-in">
-              <div v-if="status===1" key="login">
-                <div class="mx-auto px-10 mt-2">
-                  <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
-                                variant="underlined"
-                                v-model="myUser.userName"
-                  ></v-text-field>
-                  <v-text-field :color="FrameWorkColor.Furina" clearable label="密码" placeholder="输入您的密码"
-                                v-model="myUser.password"
-                                variant="underlined"></v-text-field>
+                <div v-if="status===1" key="login">
+                  <div class="mx-auto px-10 mt-2">
+                    <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
+                                  variant="underlined"
+                    v-model="myUser.userName"
+                    ></v-text-field>
+                    <v-text-field :color="FrameWorkColor.Furina" clearable label="密码" placeholder="输入您的密码"
+                                  v-model="myUser.password" type="password"
+                                  variant="underlined"></v-text-field>
+                  </div>
                 </div>
-              </div>
               <div v-else-if="status===2" key="register" class="mx-auto px-10 mt-2">
                 <div>
                   <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
                                 variant="underlined" v-model="newUser.userName"></v-text-field>
                   <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="密码"
-                                placeholder="输入您的密码" variant="underlined" v-model="newUser.password"></v-text-field>
+                                placeholder="输入您的密码" variant="underlined" v-model="newUser.password" type="password"></v-text-field>
                   <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="手机号"
                                 variant="underlined" v-model="newUser.phoneNumber"></v-text-field>
                   <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="邮箱地址"
@@ -152,8 +153,13 @@ const handleRegister = () => {
       </v-dialog>
 
     </v-main>
-    <v-footer app height="72">
-      <v-divider></v-divider>
+    <v-footer app height="30" style="display: grid;background: #8FCEE3">
+      <v-divider style="margin-left: 42%" >
+        <v-label style="color: #F5C386;font-weight: bolder">
+          Copyright © 2024 BlackShored Inc. All rights reserved.
+        </v-label>
+
+      </v-divider>
     </v-footer>
   </v-app>
 </template>

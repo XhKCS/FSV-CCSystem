@@ -24,6 +24,7 @@ const GSCLue = ref(GSCVa.map(() => new Array(GSCVa[0].length).fill('0')));
 const isSelfEnter=ref(true);
 const selectMode=ref(true);
 const comfirmAlert=ref(false);
+const isLoadingCompleted=ref(false)
 const sfValue=ref(2)
 const projectFpAfDetail = ref<FpAfDetail>(
     {
@@ -90,7 +91,6 @@ const stepIndex=ref(computeMethods.indexOf(changeTypeToString(projectFpAfDetail.
 
 onMounted(()=>{
   Axios.post("http://localhost:8080/fpAf/getByProjectId",{"projectId":projectId.value}).then((res) => {
-
     if(res.data.msg==="查询成功"){
       projectFpAfDetail.value=res.data.fpAf
       var k=0;
@@ -104,13 +104,14 @@ onMounted(()=>{
     else{
 
     }
+    isLoadingCompleted.value=true
   })
 })
 
 </script>
 
 <template>
-  <div class="container fill-height  ">
+  <div class="container fill-height" v-if="isLoadingCompleted">
     <div class="header" style=" margin-left: 50%;height: 5%">
       <v-label> 功能点计算管理</v-label>
     </div>
@@ -185,6 +186,11 @@ onMounted(()=>{
         </div>
       </div>
     </div>
+  </div>
+  <div v-else>
+    <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员" >
+      <v-progress-circular color="primary"indeterminate></v-progress-circular>
+    </v-empty-state>
   </div>
   <v-dialog v-model="comfirmAlert" max-width="250px">
     <v-alert
