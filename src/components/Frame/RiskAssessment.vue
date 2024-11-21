@@ -33,7 +33,7 @@ Axios.defaults.withCredentials = true
       ],
       loading: false,
       rules: [value => vm.checkApi(value)],
-      timeout: null,
+      timeout: 0,
       userName: '',
     //   newRisk
       newRiskName: '',
@@ -57,6 +57,7 @@ Axios.defaults.withCredentials = true
       newRiskNum: '0',
 
       riskList: [],
+      riskListNum: [],
 
       showAlert: false, // 控制警告显示的布尔值
       saveDialog: false,
