@@ -120,6 +120,7 @@ const jumpTo=(n,projectName,projectId)=>{
     isLoadingComplete.value=true
   },2000)
 }
+
 onMounted(() => {
   setTimeout(() => {
     isLoadingComplete.value = true
