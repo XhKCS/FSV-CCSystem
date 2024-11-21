@@ -2,8 +2,11 @@
 import router from "@/components/Router";
 import Axios from 'axios'
 import {loadUser, type Project, type User} from "@/ClassLibrary/Util";
-import {onMounted, ref} from 'vue'
+import { ref } from 'vue'
+Axios.defaults.withCredentials = true
 
+// const projectName=ref('')
+// const projectId=ref(0)
 const dialog = ref(true)
   export default {
     setup() {
@@ -11,6 +14,11 @@ const dialog = ref(true)
     },
     mounted() {
       this.loadData();
+      console.log(router.currentRoute.value)
+      this.projectName = router.currentRoute.value.query.projectName
+      this.projectId = parseInt(router.currentRoute.value.query.projectId)
+      console.log(this.projectId)
+      console.log(this.projectName)
     },
     data: vm => ({
         showCard: false, // 控制卡片显示的状态
@@ -19,6 +27,8 @@ const dialog = ref(true)
         userType: 2,
         belongCompany: "腾讯",
       } as User,
+      projectName: "",
+      projectId: 0,
       main_rules: [
       value => !!value || 'Required.',
       value => (value && value.length >= 3) || 'Min 3 characters',
@@ -37,14 +47,17 @@ const dialog = ref(true)
         v => (v && v.length <= 10) || 'Name must be 10 characters or less',
       ],
       newRiskCheckbox: false,
-      newRiskNum: '1',
+      newRiskNum: '0',
+      showAlert: false, // 控制警告显示的布尔值
+      saveDialog: false,
+      dialog: false,
 
       riskHeaders: [
-        { title: '项目序号', value: 'projectId' },
         { title: '风险序号', value: 'riskId' },
         { title: '风险名称', value: 'riskName' },
         { title: '风险描述', value: 'riskDescription' },
         { title: '风险等级（1~5）', value: 'riskNum' },
+        { title: '操作'},
       ],
       items: [],   // 保存查询结果的数组
     //  certain risk
@@ -54,32 +67,26 @@ const dialog = ref(true)
 
     methods: {
     loadData() {
-      console.log("进入loadData：");
+      // console.log("进入loadData：");
       console.log(this.currentUser);
       loadUser().then((user) => {
-        console.log("进入loadUser：");
-        console.log(user)
+        // console.log("进入loadUser：");
+        // console.log(user)
         if (user != null) {
           this.currentUser = user;
         }
         console.log(this.currentUser);
         console.log("axios: ");
         Axios.post("http://localhost:8080/project/allRisk").then(res => {
-          console.log("res");
-          console.log(res);
+          // console.log("res");
+          // console.log(res);
           if (res.data.riskList != null) {
             this.riskList = res.data.riskList;
             this.item = res.data.riskList;
-            console.log("this.riskList: ");
-            console.log(this.riskList);
-            console.log(this.item);
+            // console.log("this.riskList: ");
+            // console.log(this.riskList);
+            // console.log(this.item);
           }
-        //   else {
-        //     Axios.post("http://localhost:8080/project/allRisk").then((res2) => {
-        //       this.riskList = res2.data.riskList;
-        //       console.log(this.riskList);
-        //     })
-        //   }
         })
       })
     },
@@ -108,7 +115,7 @@ const dialog = ref(true)
         this.message = this.message1
       }, 2000)
     },
-      async submit (event) {
+    async submit (event) {
         this.loading = true
 
         const results = await event
@@ -116,8 +123,8 @@ const dialog = ref(true)
         this.loading = false
 
         alert(JSON.stringify(results, null, 2))
-      },
-      async checkApi (userName) {
+    },
+    async checkApi (userName) {
         return new Promise(resolve => {
           clearTimeout(this.timeout)
 
@@ -128,7 +135,7 @@ const dialog = ref(true)
             return resolve(true)
           }, 1000)
         })
-      },
+    },
 
     toCalculate(){
       router.push('/mainFrame/riskCalculation');
@@ -151,7 +158,7 @@ async sumbitNewRisk() {
         } else {
         // 提交表单数据
         const submitData = {
-          projectId: this.newRiskProjectId, // 其他表单字段
+          projectId: this.projectId, // 其他表单字段
           riskId: this.newRiskId,
           riskName: this.newRiskName,
           riskDescription: this.newRiskDescription,
@@ -190,6 +197,115 @@ async sumbitNewRisk() {
       },
       quitDialog () {
         this.showCard = false;
+      },
+
+      showRiskEdit(item) {
+        // 处理编辑逻辑
+        console.log('编辑项目:', item);
+        // 可能打开一个模态框或导航到编辑页面
+      },
+      confirmDelete(item) {
+        const confirmation = confirm("您确定要删除这个记录吗？");
+        if (confirmation) {
+          this.showRiskDelete(item);
+        }
+      },
+      showRiskDelete(item) {
+        // 弹出确认框并执行删除操作
+
+        // 处理删除逻辑
+        console.log('删除项目:', item);
+        console.log('删除项目:', item.riskId);
+        Axios.post("http://localhost:8080/project/deleteRisk", {riskId: item.riskId}).then((res)=>{
+      if(res.data.isOk === true){
+        console.log('res.data:', res.data.msg);
+        alert(res.data.msg)
+        loadData()
+      }else{
+        alert(res.data.msg)
+      }
+      })
+
+      },
+
+      searchRiskByProjectId() {
+      console.log('111');
+      try {
+        Axios.post("http://localhost:8080/project/getRiskByProjectId", {projectId: this.projectId}).then(res => {
+          console.log("res");
+          console.log(res.data);
+          if (res.data.msg == '查询成功') {
+            alert(res.data.msg)
+            this.riskList = res.data.riskList
+            // 使用 map 方法提取 riskNum
+            this.riskListNum = res.data.riskList.map(risk => risk.riskNum);
+            console.log("riskListNum: ", this.riskListNum);
+            // 将对象转换为数组以便处理
+            const values = Object.values(this.riskListNum);
+            // 创建一个对象来存储每个数字的计数
+            const count = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            // 遍历数组并统计每个数字的出现次数
+values.forEach(num => {
+  if (count.hasOwnProperty(num)) {
+    count[num]++;
+  }
+});
+// 输出结果
+console.log(count);
+
+// 计算总的出现次数
+const totalCount = Object.values(count).reduce((sum, value) => sum + value, 0);
+// 创建一个新对象来存储比例
+const proportions = {};
+// 计算每个数字的比例
+for (const num in count) {
+  if (count[num] > 0) {
+    proportions[num] = (count[num] / totalCount).toFixed(2); // 保留两位小数
+  } else {
+    proportions[num] = 0; // 如果没有出现，则比例为 0
+  }
+}
+// 输出结果
+console.log("Proportions:", proportions);
+
+// 判断风险级别并设置 rsk 值
+if (proportions[5] > 0.10 || proportions[4] > 0.30) {
+  this.riskLevel = "高";
+  this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
+} else if (proportions[3] > 0.30) {
+  this.riskLevel = "中";
+  this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
+}
+console.log("Risk Level:", this.riskLevel);
+console.log("RSK Value:", this.rskValue);
+this.showAlert = true;
+
+          } else if(res.data.msg == '查询失败'){
+            alert(res.data.msg)
+            this.riskList = res.data.riskList
+          }
+        })
+      } catch (error) {
+          console.error('检查项目序号失败:', error);
+          alert('出现错误，请稍后再试。');
+      }
+      },
+      saveRSK() {
+        this.dialog = !this.dialog
+        Axios.post("http://localhost:8080/project/inputRSK", {projectId: this.projectId, rsk: this.rskValue}).then(res => {
+          console.log("res");
+          console.log(res.data);
+          if(res.data.isOk){
+            this.dialog = false;
+            alert(res.data.msg);
+          } else {
+            alert(res.data.msg);
+          }
+        })
+
+      },
+      goBack() {
+        this.$router.go(-1);  // 返回上一页面
       },
 
     },
@@ -233,7 +349,8 @@ async sumbitNewRisk() {
     type="info"
     variant="tonal"
     ></v-alert>
-     <v-divider></v-divider>
+
+     <v-label>当前项目：{{ projectName }}</v-label>
 
      <!-- 顶部按钮 -->
     <v-row>
@@ -329,13 +446,6 @@ async sumbitNewRisk() {
   ></v-text-field>
 
   <v-text-field
-    v-model="newRiskProjectId"
-    :counter="4"
-    label="所属项目序号"
-    required
-  ></v-text-field>
-
-  <v-text-field
     v-model="newRiskDescription"
     :counter="50"
     :rules="newRiskDescriptionRules"
@@ -358,7 +468,7 @@ async sumbitNewRisk() {
       <v-item v-for="n in 5" :key="n">
         <template v-slot:default="{ toggle }">
           <v-btn
-            :active="newRiskNum != null && newRiskNum + 1 >= n"
+            :active="newRiskNum != null && newRiskNum >= n"
             :icon="`mdi-numeric-${n}`"
             height="40"
             variant="text"
@@ -418,7 +528,7 @@ async sumbitNewRisk() {
     </v-dialog>
     </div>
 
-     <v-divider></v-divider>
+     <v-divider class="border-opacity-75 mx-0 my-4"></v-divider>
 
   <!-- 展示风险的表格 -->
   <v-data-table
@@ -429,19 +539,84 @@ async sumbitNewRisk() {
     >
     <template v-slot:item="{ item }">
         <tr>
-          <td>{{ item.projectId }}</td> <!-- 解析 projectId -->
           <td>{{ item.riskId }}</td>    <!-- 解析 riskId -->
           <td>{{ item.riskName }}</td>    <!-- 解析 riskName -->
           <td>{{ item.riskDescription }}</td> <!-- 解析 riskDescription -->
           <td>{{ item.riskNum }}</td>      <!-- 解析 riskNum -->
+          <td>
+            <!-- 编辑按钮 -->
+          <v-btn
+              variant="plain"
+              color="primary"
+              prepend-icon="mdi-pencil"
+              @click="showRiskEdit(item)"
+          >
+            修改
+          </v-btn>
+          <!-- 删除按钮 -->
+          <v-btn
+              variant="plain"
+              color="error"
+              prepend-icon="mdi-trash-can"
+              @click="confirmDelete(item)"
+          >
+            删除
+          </v-btn>
+          </td>
         </tr>
-    </template>
+    </template>  
   </v-data-table>
 
+  <v-label>已经完成对项目 {{ projectName }} 的风险识别？</v-label>
+  <v-sheet class="mx-auto" width="300">
+    <v-btn class="mt-2" type="button" color="success" block @click="searchRiskByProjectId">点我计算风险因子！</v-btn>
+  </v-sheet>
+
+  <v-divider class="border-opacity-75 mx-0 my-4"></v-divider>
+
+  <!-- 警告卡片 -->
+  <v-sheet class="mx-auto" width="400">
+  <div class="alert-container">
+  <v-alert
+      v-if="showAlert"
+      :title="`项目风险${riskLevel}, RSK风险因子=${rskValue}`"
+      type="warning"
+      class="custom-alert"
+    ></v-alert>
+  </div>
+  <v-sheet
+    v-if="showAlert"
+    class="position-relative"
+    min-height="50"
+  >
+    <div class="position-absolute d-flex align-center justify-center w-100 h-100">
+      <v-btn
+        class="mx-2"
+        color="deep-purple-darken-2"
+        @click="saveRSK"
+      >
+        保存
+      </v-btn>
+      <v-btn
+        class="mx-2"
+        color="grey-lighten-3"
+        @click="goBack"
+      >
+        返回
+      </v-btn>
+    </div>
+
+  </v-sheet>
+  </v-sheet>
   </div>
 </template>
 
 
 <style scoped>
-
+.alert-container {
+  display: flex;                /* 使用 flexbox 进行布局 */
+  justify-content: center;      /* 水平居中对齐 */
+  align-items: center;          /* 垂直居中对齐 */
+  height: 100;
+}
 </style>

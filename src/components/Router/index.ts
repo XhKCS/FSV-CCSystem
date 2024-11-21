@@ -3,11 +3,13 @@ import GreetingFrame from "@/components/Frame/GreetingFrame.vue";
 import ManageProjectFunctionFrame from "@/components/Frame/ManageProjectFunctionFrame.vue";
 import ComputeFrame from "@/components/Frame/ComputeFrame.vue";
 import AssessProjectManagementFrame from "@/components/Frame/AssessProjectManagementFrame.vue";
+import AssessProjectManagement2 from "@/components/Frame/AssessProjectManagement2.vue";
 import ProjectManagement from "@/components/Frame/ProjectManagement.vue";
 import StartFrame from "@/components/Frame/StartFrame.vue";
 import MainFrame from "@/components/Frame/MainFrame.vue";
 import RiskAssessment from "@/components/Frame/RiskAssessment.vue";
 import RiskCalculation from "@/components/Frame/RiskCalculation.vue";
+import Budget from "@/components/Frame/Budget.vue";
 
 const routes=[
     {
@@ -22,6 +24,8 @@ const routes=[
             {path: "projectManagement", component: ProjectManagement},
             {path: "riskAssessment", component: RiskAssessment},
             {path: "riskCalculation", component: RiskCalculation},
+            {path: "assessProjectManagement2", component: AssessProjectManagement2},
+            {path:"/budget",component: Budget},
         ]
     },
     {
