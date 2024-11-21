@@ -27,9 +27,10 @@ const routes=[
         ]
     },
     {
-        path: "/start",
-        component: StartFrame
-    }]
+        path:"/start",
+        component: StartFrame,
+    }
+]
 const router = createRouter({
     history: createWebHashHistory(),
     routes,
