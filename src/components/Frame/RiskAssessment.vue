@@ -2,7 +2,7 @@
 import router from "@/components/Router";
 import Axios from 'axios'
 import {loadUser, type Project, type User} from "@/ClassLibrary/Util";
-import { ref } from 'vue'
+import {onMounted, ref} from 'vue'
 
 const dialog = ref(true)
   export default {
@@ -435,7 +435,7 @@ async sumbitNewRisk() {
           <td>{{ item.riskDescription }}</td> <!-- 解析 riskDescription -->
           <td>{{ item.riskNum }}</td>      <!-- 解析 riskNum -->
         </tr>
-    </template>  
+    </template>
   </v-data-table>
 
   </div>
