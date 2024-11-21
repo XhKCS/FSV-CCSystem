@@ -1,13 +1,11 @@
 <script lang=ts>
 import router from "@/components/Router";
 import Axios from 'axios'
+import {FrameWorkColor} from "@/ClassLibrary/Theme";
 import {loadUser, type Project, type User} from "@/ClassLibrary/Util";
-import { ref } from 'vue'
+import { ref, onMounted ,reactive} from 'vue'
 Axios.defaults.withCredentials = true
 
-// const projectName=ref('')
-// const projectId=ref(0)
-const dialog = ref(true)
   export default {
     setup() {
 
@@ -41,32 +39,55 @@ const dialog = ref(true)
       newRiskName: '',
       existingRiskName: '',
       newRiskId: '',
-      newRiskProjectId: '',
+      newRiskDescription: '',
+
       newRiskNameRules: [
         v => !!v || 'Name is required',
         v => (v && v.length <= 10) || 'Name must be 10 characters or less',
       ],
+      newRiskIdRules: [
+        v => !!v || 'RiskId is required',
+        v => (v && v.length <= 4) || 'RiskId must be 4 characters or less',
+      ],
+      newRiskDescriptionRules: [
+        v1 => !!v1 || 'Description is required',
+        v1 => (v1 && v1.length <= 20) || 'Description must be 20 characters or less',
+      ],
       newRiskCheckbox: false,
       newRiskNum: '0',
+
+      riskList: [],
+
       showAlert: false, // 控制警告显示的布尔值
       saveDialog: false,
       dialog: false,
-
+      riskEditVisible: false,
+      riskEditConfirmVisible: false,
+      confirmCloseEditRiskVisible: false,
+      editRiskForm: {
+        riskId:"",
+        riskName:"",
+        riskDescription:"",
+        riskNum:"",
+      },
       riskHeaders: [
-        { title: '风险序号', value: 'riskId' },
-        { title: '风险名称', value: 'riskName' },
-        { title: '风险描述', value: 'riskDescription' },
-        { title: '风险等级（1~5）', value: 'riskNum' },
+        { title: '风险序号', key: 'riskId' , value: 'riskId' },
+        { title: '风险名称', key: 'riskName', value: 'riskName' },
+        { title: '风险描述', key: 'riskDescription', value: 'riskDescription' },
+        { title: '风险等级（1~5）', key: 'riskNum', value: 'riskNum' },
         { title: '操作'},
       ],
       items: [],   // 保存查询结果的数组
     //  certain risk
       message: '',
       message1: '',
+
+      riskLevel: '低',
+      rskValue: '1.0',
     }),
 
     methods: {
-    loadData() {
+      async loadData() {
       // console.log("进入loadData：");
       console.log(this.currentUser);
       loadUser().then((user) => {
@@ -78,14 +99,11 @@ const dialog = ref(true)
         console.log(this.currentUser);
         console.log("axios: ");
         Axios.post("http://localhost:8080/project/allRisk").then(res => {
-          // console.log("res");
-          // console.log(res);
+          console.log("res", res);
           if (res.data.riskList != null) {
+            console.log("found!!!");
             this.riskList = res.data.riskList;
-            this.item = res.data.riskList;
-            // console.log("this.riskList: ");
-            // console.log(this.riskList);
-            // console.log(this.item);
+            console.log("this.riskList: ", this.riskList);
           }
         })
       })
@@ -117,11 +135,8 @@ const dialog = ref(true)
     },
     async submit (event) {
         this.loading = true
-
         const results = await event
-
         this.loading = false
-
         alert(JSON.stringify(results, null, 2))
     },
     async checkApi (userName) {
@@ -167,20 +182,16 @@ async sumbitNewRisk() {
         console.log("submitData:", submitData)
         Axios.post("http://localhost:8080/project/newRisk", submitData).then(res => {
           console.log("res");
-          console.log(res);
           console.log(res.data);
           console.log(res.data.isOk);
           if (res.data.isOk == true) {
             alert(res.data.msg)
+          }else{
+            alert(res.data.msg)
           }
         })
-        // if (submitResponse.ok) {
-        //   alert('风险信息已成功提交！');
-        //   // 可以在这里重置表单或进行其他操作
-        //   // this.$refs.form.reset(); // 如果需要重置表单
-        // } else {
-        //   alert('提交失败，请稍后再试。');
-        // }
+        this.loadData();
+        this.showCard = false;
       }
       })
       
@@ -202,17 +213,47 @@ async sumbitNewRisk() {
       showRiskEdit(item) {
         // 处理编辑逻辑
         console.log('编辑项目:', item);
-        // 可能打开一个模态框或导航到编辑页面
+        // 打开一个模态框
+        this.riskEditVisible = true;
+        this.editRiskForm.riskId = item.riskId;
+        this.editRiskForm.riskName = item.riskName;
+        this.editRiskForm.riskDescription = item.riskDescription;
+        this.editRiskForm.riskNum = item.riskNum;
+        console.log('编辑项目:', this.editRiskForm);
+      },
+      submitRiskEdit() {
+         // 弹出确认框并执行提交操作
+        const confirmation = confirm("您确定要修改这个风险吗？");
+        console.log(this.editRiskForm);
+        const submitData2 = {
+          riskId: this.editRiskForm.riskId,
+          riskName: this.editRiskForm.riskName,
+          riskDescription: this.editRiskForm.riskDescription,
+          riskNum: this.editRiskForm.riskNum,
+        };
+        console.log(submitData2);
+        if (confirmation) {
+          Axios.post("http://localhost:8080/project/updateRisk", submitData2).then(res => {
+          console.log(res.data);
+          if (res.data.isOk == true) {
+            alert(res.data.msg);
+            this.riskEditVisible = false;
+            this.loadData();  //更新表格中的数据
+            console.log("loaded!!!!");
+          }else{
+            alert(res.data.msg)
+          }
+        })
+        }
       },
       confirmDelete(item) {
-        const confirmation = confirm("您确定要删除这个记录吗？");
+        // 弹出确认框并执行删除操作
+        const confirmation = confirm("您确定要删除这个风险吗？");
         if (confirmation) {
           this.showRiskDelete(item);
         }
       },
       showRiskDelete(item) {
-        // 弹出确认框并执行删除操作
-
         // 处理删除逻辑
         console.log('删除项目:', item);
         console.log('删除项目:', item.riskId);
@@ -220,20 +261,19 @@ async sumbitNewRisk() {
       if(res.data.isOk === true){
         console.log('res.data:', res.data.msg);
         alert(res.data.msg)
-        loadData()
+        this.loadData();  //更新表格中的数据
       }else{
         alert(res.data.msg)
+        this.loadData();  //更新表格中的数据
       }
       })
-        
       },
 
       searchRiskByProjectId() {
       console.log('111');
       try {
         Axios.post("http://localhost:8080/project/getRiskByProjectId", {projectId: this.projectId}).then(res => {
-          console.log("res");
-          console.log(res.data);
+          console.log("res", res.data);
           if (res.data.msg == '查询成功') {
             alert(res.data.msg)
             this.riskList = res.data.riskList
@@ -270,9 +310,11 @@ console.log("Proportions:", proportions);
 
 // 判断风险级别并设置 rsk 值
 if (proportions[5] > 0.10 || proportions[4] > 0.30) {
+  console.log(123)
   this.riskLevel = "高";
   this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
 } else if (proportions[3] > 0.30) {
+  console.log(333)
   this.riskLevel = "中";
   this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
 }
@@ -337,7 +379,7 @@ this.showAlert = true;
     //     backgroundColor: backgroundColor,
     //   };
     // },
-    }
+    },
     
   }
 </script>
@@ -364,9 +406,9 @@ this.showAlert = true;
 
     <v-btn prepend-icon="$vuetify" variant="outlined"
       style="margin-left: 10px;"
-      @click="toCalculate"
+      @click="loadData"
       >
-      去计算
+      刷新
     </v-btn>
 
     </v-col>
@@ -447,7 +489,7 @@ this.showAlert = true;
 
   <v-text-field
     v-model="newRiskDescription"
-    :counter="50"
+    :counter="20"
     :rules="newRiskDescriptionRules"
     label="风险描述"
     required
@@ -608,6 +650,55 @@ this.showAlert = true;
 
   </v-sheet>
   </v-sheet>
+
+  <!--  修改风险表单 -->
+  <v-dialog  max-width="700" v-model="riskEditVisible">
+        <template v-slot:default="">
+          <v-card class="background-addForm">
+            <v-card-title class="d-flex justify-center align-center">
+              <h3 style="margin: 0;">编辑功能</h3>
+            </v-card-title>
+            <div class="mb-2" style="font-weight: bold;">风险编号: {{ editRiskForm.riskId }}</div>
+            <div class="mb-2" style="font-weight: bold;">风险名称</div>
+            <v-text-field v-model="editRiskForm.riskName" label="风险名称" class="mb-4">
+            </v-text-field>
+            <div class="mb-2" style="font-weight: bold;">风险描述</div>
+            <v-text-field v-model="editRiskForm.riskDescription" label="风险描述" class="mb-4">
+            </v-text-field>
+            <v-card
+    class="px-2 mx-auto"
+    max-width="300"
+    rounded="lg"
+    theme="white"
+    title="风险等级"
+    variant="flat"
+  >
+    <v-item-group
+      v-model="editRiskForm.riskNum"
+      class="d-flex justify-sm-space-between px-6 pt-2 pb-6"
+    >
+      <v-item v-for="n in 5" :key="n">
+        <template v-slot:default="{ toggle }">
+          <v-btn
+            :active="editRiskForm.riskNum != null && editRiskForm.riskNum >= n"
+            :icon="`mdi-numeric-${n}`"
+            height="40"
+            variant="text"
+            width="40"
+            border
+            @click="() => { toggle(); editRiskForm.riskNum = n; console.log('Current editRiskForm.riskNum:', editRiskForm.riskNum); }"
+          ></v-btn>
+        </template>
+      </v-item>
+    </v-item-group>
+            </v-card>
+            <div class="button-container">
+              <v-btn color="indigo-darken-3" class="custom-submit-btn" style="width: 300px; color:white"  @click="submitRiskEdit">修改</v-btn>
+              <v-btn color="grey-lighten-3" class="custom-cancel-btn" style="width: 300px; color:white"  @click="riskEditVisible = false">取消</v-btn>
+            </div>
+          </v-card>
+        </template>
+  </v-dialog>
   </div>
 </template>
 
