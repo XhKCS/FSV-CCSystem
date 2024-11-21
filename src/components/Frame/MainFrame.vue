@@ -1,0 +1,114 @@
+<template>
+  <v-app  id="inspire" >
+    <v-app-bar class="px-3" :color="FrameWorkColor.Elysia" flat height="72">
+      <v-spacer></v-spacer>
+      <v-avatar image="https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg" size="50"></v-avatar>
+    </v-app-bar>
+    <v-navigation-drawer :color="FrameWorkColor.Elysia" rail>
+      <v-avatar class="d-block text-center mx-auto mt-4" :color="FrameWorkColor.Morax" size="36"></v-avatar>
+      <v-divider class="mx-3 my-5"></v-divider>
+      <div v-for="n in 4">
+        <div v-if="n===3||n===4">
+          <v-menu location="end center" >
+            <template v-slot:activator="{ props }">
+              <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.BlackShoreKeeper" size="28" ></v-avatar>
+              <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
+            </template>
+            <v-list>
+              <v-list-item v-for="project in myProject" @click="jumpTo(n,project.projectName,project.projectId)">
+                <v-list-item-title>
+                  {{project.projectName}}
+                </v-list-item-title>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </div>
+        <div v-else @click="jumpTo(n)">
+          <v-avatar v-if="selectedIndex===n"  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.BlackShoreKeeper" size="28" ></v-avatar>
+          <v-avatar v-else  v-bind="props" class="d-block text-center mx-auto mb-9" :color="FrameWorkColor.Furina" size="28" ></v-avatar>
+        </div>
+      </div>
+    </v-navigation-drawer>
+    <v-main>
+      <router-view  :key="$route.fullPath">
+
+      </router-view>
+<!--      <v-empty-state headline="加载中" text="如长时间未加载，请联系管理员" image="https://vuetifyjs.b-cdn.net/docs/images/logos/v.png" v-else>-->
+<!--          <v-progress-circular color="primary" indeterminate></v-progress-circular>-->
+<!--      </v-empty-state>-->
+      <!-- 主页面放这里面  -->
+    </v-main>
+    <v-footer app height="72">
+      <v-divider>
+      </v-divider>
+
+    </v-footer>
+  </v-app>
+
+</template>
+
+<script lang="ts" setup   >
+import { ref, onMounted } from 'vue'
+import router from "@/components/Router";
+import {FrameWorkColor} from "@/ClassLibrary/Theme";
+import Axios from "axios";
+import type {Project, User} from "@/ClassLibrary/Util";
+const isLoadingComplete=ref(false)
+const selectedIndex=ref(1)
+const currentUser =ref<User>( {
+  userName: "李四",
+  userType: 2,
+  belongCompany: "腾讯",
+})
+const myProject=ref([])
+const jumpTo=(n,projectName,projectId)=>{
+  selectedIndex.value=n
+  if(n===1){
+    router.push(
+        {
+          path:"/greeting"
+        }
+    )
+  }
+  else if(n===2){
+    router.push({
+      path:"/assessProjectManagement"
+    })
+  }
+  else if(n===3){
+    router.push({
+      path:"/manageProjectFun",
+      query: {
+        projectName: projectName ,
+        projectId:projectId
+      }
+    })
+  }
+  else{
+    router.push({
+      path:"/computeFP",
+      query: {
+        projectName: projectName ,
+        projectId:projectId
+      }
+    })
+  }
+  isLoadingComplete.value=false
+  setTimeout(()=>{
+    isLoadingComplete.value=true
+  },2000)
+}
+onMounted(() => {
+  setTimeout(() => {
+    isLoadingComplete.value = true
+  },2000)
+  Axios.post("http://localhost:8080/project/listByEvaluator",{
+    "evaluatorName":currentUser.value.userName,
+  }).then((res) => {
+       myProject.value=res.data.projectList;
+  })
+  router.push({
+    path:"/greeting"
+  })
+});
+</script>
