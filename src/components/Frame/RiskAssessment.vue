@@ -99,7 +99,9 @@ Axios.defaults.withCredentials = true
         }
         console.log(this.currentUser);
         console.log("axios: ");
-        Axios.post("http://localhost:8080/project/allRisk").then(res => {
+        Axios.post("http://localhost:8080/project/getRiskByProjectId", {
+          projectId: this.projectId
+        }).then(res => {
           console.log("res", res);
           if (res.data.riskList != null) {
             console.log("found!!!");
