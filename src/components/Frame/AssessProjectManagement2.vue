@@ -163,8 +163,16 @@
                 variant="outlined"
                 prepend-icon="mdi-pencil"
                 text="去评估质量因子"
-                @click="toFpAfCompute"
+                @click="toQualityAssessment"
                 style="margin-right: 30px; "
+                class="custom-submit-btn"
+                color="primary"
+            ></v-btn>
+            <v-btn
+                variant="outlined"
+                prepend-icon="mdi-upload"
+                text="去综合成本评估"
+                @click="toCostAssessment"
                 class="custom-submit-btn"
                 color="primary"
             ></v-btn>
@@ -311,6 +319,12 @@ export default {
     },
     toRiskManagement() {
       router.push({path:"/mainFrame/riskAssessment", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
+    },
+    toQualityAssessment() {
+      router.push({path:"/mainFrame/qualityAssessment", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
+    },
+    toCostAssessment() {
+      router.push({path:"/mainFrame/budget", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
     toFpAfCompute() {
       router.push({path:"/mainFrame/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});

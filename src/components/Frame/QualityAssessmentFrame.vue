@@ -297,9 +297,15 @@
     <script setup>
 
     import axios from 'axios';
-    import { onBeforeUnmount, ref } from 'vue'
+    import { onBeforeUnmount, ref, onMounted } from 'vue'
+    import router from "@/components/Router";
 
     // 总数据
+
+    onMounted(()=>{
+      projectId2.value = parseInt(router.currentRoute.value.query.projectId)
+
+    })
     
     const completion = ref(0.5)
     const performance = ref(0.5)
