@@ -25,7 +25,7 @@ const routes=[
             {path: "riskAssessment", component: RiskAssessment},
             {path: "riskCalculation", component: RiskCalculation},
             {path: "assessProjectManagement2", component: AssessProjectManagement2},
-            {path:"/budget",component: Budget},
+            {path: "budget", component: Budget},
         ]
     },
     {

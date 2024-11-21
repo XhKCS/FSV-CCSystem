@@ -159,7 +159,7 @@ async sumbitNewRisk() {
         // 提交表单数据
         const submitData = {
           projectId: this.projectId, // 其他表单字段
-          riskId: this.newRiskId,
+          riskId: 0,
           riskName: this.newRiskName,
           riskDescription: this.newRiskDescription,
           riskNum: this.newRiskNum,

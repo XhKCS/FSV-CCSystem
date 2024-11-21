@@ -96,7 +96,7 @@
           width="600"
           max-height="720"
           prepend-icon="mdi-update"
-          title="查看项目风险评估详情"
+          title="查看项目综合评估详情"
           class="background-dialog"
       >
         <p style="margin: 15px;">
@@ -187,7 +187,7 @@
           color="warning"
           icon="$warning"
           title="警告"
-          text="确认要提交当前功能点评估结果吗？"
+          text="确认要提交当前综合评估结果吗？"
       >
         <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
           <v-btn variant="text" @click="commitFpEvaluation">
@@ -307,8 +307,7 @@ export default {
     },
     viewAssessDetails(project: Project) {
       this.selectedProject = project;
-     this.viewDetails_dialogVisible = true;
-
+      this.viewDetails_dialogVisible = true;
     },
     toRiskManagement() {
       router.push({path:"/mainFrame/riskAssessment", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
@@ -317,7 +316,7 @@ export default {
       router.push({path:"/mainFrame/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
     commitFpEvaluation() {
-      Axios.post("http://localhost:8080/project/commitFpEvaluation", {
+      Axios.post("http://localhost:8080/project/commitCostEvaluation", {
         projectId: this.selectedProject.projectId
       }).then(res => {
         if (res.data.isOk) {
@@ -331,8 +330,8 @@ export default {
       })
     },
     openCommitConfirm() {
-      if (this.selectedProject.state > 2) {
-        this.showErrorAlert("该项目已提交功能点评估，不能再次提交！")
+      if (this.selectedProject.state > 3) {
+        this.showErrorAlert("该项目已提交综合成本评估，不能再次提交！")
         return;
       }
       this.confirmCommit = true;
