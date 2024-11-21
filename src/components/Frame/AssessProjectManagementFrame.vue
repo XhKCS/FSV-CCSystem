@@ -17,7 +17,7 @@
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
 }
 .background-dialog {
-  background-image: linear-gradient(-225deg, #FFFEFF 0%, #D7FFFE 100%);
+  background-image: linear-gradient(-225deg, #FFFEFF 0%, #E1DBE9 100%);
   padding: 20px; /* 添加适当的内边距 */
 }
 </style>
