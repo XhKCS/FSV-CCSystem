@@ -16,6 +16,10 @@ const status = ref(0)
 const newUser = ref<User>({
   imgUrl: "https://img.picui.cn/free/2024/11/15/6736f8d441fe2.jpg",
 } as User)
+const errorMessageVisible=ref(false)
+const successMessageVisible=ref(false)
+const errorMessage=ref('')
+const successMessage=ref('')
 
 const myUser=ref<User>({})
 
@@ -24,12 +28,19 @@ const handleLogin = () => {
     Axios.post("http://localhost:8080/user/login",myUser.value).then((res) => {
       if(res.data.msg==='登录成功'){
         const loginUser=res.data.user as User
-        if(loginUser.userType===1){
-          router.push("/mainFrame/projectManagement")
-        }
-        else if(loginUser.userType===2){
-          router.push("/mainFrame/greeting")
-        }
+        successMessage.value=res.data.msg
+        successMessageVisible.value=true
+        setTimeout(() => {
+          if(loginUser.userType===1){
+            router.push("/mainFrame/projectManagement")
+          }
+          else if(loginUser.userType===2){
+            router.push("/mainFrame/greeting")
+          }
+        },1000)
+      }else{
+        errorMessage.value="用户名或密码错误"
+        errorMessageVisible.value=true
       }
     })
   } else {
@@ -42,6 +53,14 @@ const handleRegister = () => {
     newUser.value['userType']=parseInt(newUser.value['userType'])
     Axios.post("http://localhost:8080/user/register",newUser.value).then((res) => {
       console.log(res)
+      if(res.data.isOk){
+        successMessage.value=res.data.msg
+        successMessageVisible.value=true
+      }else{
+        errorMessage.value=res.data.msg
+        errorMessageVisible.value=true
+      }
+
     })
   } else {
     status.value = 2
@@ -54,36 +73,37 @@ const handleRegister = () => {
     <v-app-bar :color="FrameWorkColor.Elysia" class="px-3" flat height="40">
     </v-app-bar>
     <v-main>
-      <div class="main" style="margin-top: 1%;margin-left: 35%">
-        <v-card hover max-width="600">
-          <v-img cover height="200px" src="https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"></v-img>
-          <v-card-title>
-            我给你、一朵黄玫瑰的记忆
-          </v-card-title>
-          <v-card-subtitle style="text-align: right">
-            —博尔赫斯
-          </v-card-subtitle>
-          <v-card-actions style="display: grid">
-            <div class="mt-4" style="width: 50%;margin-left: 25% ">
-              <v-btn :color="FrameWorkColor.Furina" block elevation="1" rounded text="登录" variant="tonal"
-                     @click="handleLogin"></v-btn>
-              <v-btn :color="FrameWorkColor.Elysia" block class="mt-4" elevation="1" rounded text="注册" variant="tonal"
-                     @click="handleRegister"></v-btn>
-            </div>
-            <v-spacer></v-spacer>
-          </v-card-actions>
+      <div class="main-container" style="display: flex; justify-content: center; align-items: center; height: 100vh">
+        <div class="main" >
+          <v-card hover max-width="600" style="width: 600px;">
+            <v-img cover height="200px" src="https://cdn.vuetifyjs.com/images/cards/sunshine.jpg"></v-img>
+            <v-card-title>
+              我给你、一朵黄玫瑰的记忆
+            </v-card-title>
+            <v-card-subtitle style="text-align: right">
+              —博尔赫斯
+            </v-card-subtitle>
+            <v-card-actions style="display: grid">
+              <div class="mt-4" style="width: 50%;margin-left: 25% ">
+                <v-btn :color="FrameWorkColor.Furina" block elevation="1" rounded text="登录" variant="tonal"
+                       @click="handleLogin"></v-btn>
+                <v-btn :color="FrameWorkColor.Elysia" block class="mt-4" elevation="1" rounded text="注册" variant="tonal"
+                       @click="handleRegister"></v-btn>
+              </div>
+              <v-spacer></v-spacer>
+            </v-card-actions>
             <v-scroll-x-transition mode="out-in">
-                <div v-if="status===1" key="login">
-                  <div class="mx-auto px-10 mt-2">
-                    <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
-                                  variant="underlined"
-                    v-model="myUser.userName"
-                    ></v-text-field>
-                    <v-text-field :color="FrameWorkColor.Furina" clearable label="密码" placeholder="输入您的密码"
-                                  v-model="myUser.password"
-                                  variant="underlined"></v-text-field>
-                  </div>
+              <div v-if="status===1" key="login">
+                <div class="mx-auto px-10 mt-2">
+                  <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
+                                variant="underlined"
+                                v-model="myUser.userName"
+                  ></v-text-field>
+                  <v-text-field :color="FrameWorkColor.Furina" clearable label="密码" placeholder="输入您的密码"
+                                v-model="myUser.password"
+                                variant="underlined"></v-text-field>
                 </div>
+              </div>
               <div v-else-if="status===2" key="register" class="mx-auto px-10 mt-2">
                 <div>
                   <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
@@ -106,8 +126,31 @@ const handleRegister = () => {
                 </div>
               </div>
             </v-scroll-x-transition>
-        </v-card>
+          </v-card>
+        </div>
       </div>
+
+      <!--  错误提示框-->
+      <v-dialog v-model="errorMessageVisible" max-width="250px">
+        <v-alert
+            :text="errorMessage"
+            title="错误"
+            type="error"
+            :color="FrameWorkColor.Waring"
+            style="color:white"
+        ></v-alert>
+      </v-dialog>
+      <!--  操作成功提示框-->
+      <v-dialog v-model="successMessageVisible" max-width="250px">
+        <v-alert
+            :text="successMessage"
+            title="成功"
+            type="success"
+            :color="FrameWorkColor.Success"
+            style="color:white"
+        ></v-alert>
+      </v-dialog>
+
     </v-main>
     <v-footer app height="72">
       <v-divider></v-divider>

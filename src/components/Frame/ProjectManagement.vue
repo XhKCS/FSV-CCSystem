@@ -305,7 +305,6 @@ export default defineComponent({
 
   </div>
 
-
 <!--  添加项目表单-->
   <v-dialog v-model="AddFormVisible" max-width="500px">
     <v-card class="background-addForm">
@@ -537,7 +536,7 @@ export default defineComponent({
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
 }
 .background-addForm{
-  background-image: linear-gradient(-225deg, #FFFEFF 0%, #D7FFFE 100%);
+  background-image: linear-gradient(-225deg, #FFFEFF 0%, #E1DBE9 100%);
   padding: 20px; /* 添加适当的内边距 */
 }
 .project-management-container {
