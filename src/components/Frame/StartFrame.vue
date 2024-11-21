@@ -75,7 +75,7 @@ const handleRegister = () => {
             <v-scroll-x-transition mode="out-in">
                 <div v-if="status===1" key="login">
                   <div class="mx-auto px-10 mt-2">
-                    <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="账号"
+                    <v-text-field :color="FrameWorkColor.Furina" class="mb-2" clearable label="用户名"
                                   variant="underlined"
                     v-model="myUser.userName"
                     ></v-text-field>
