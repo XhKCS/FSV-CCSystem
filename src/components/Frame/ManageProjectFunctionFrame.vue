@@ -165,6 +165,7 @@ const loadFunction = ():void=>{
 }
 </script>
 
+
 <template>
   <div class="container fill-height " >
     <div class="header"  style=" margin-left: 50%;height: 15%">
@@ -202,7 +203,7 @@ const loadFunction = ():void=>{
         </template>
       </v-dialog>
 
-<!--      修改功能点表单-->
+<!--      修改功能点表单   -->
       <v-dialog  max-width="700" v-model="functionEditVisible">
         <template v-slot:default="">
           <v-card class="background-addForm">
@@ -270,6 +271,7 @@ const loadFunction = ():void=>{
         style="color:white"
     ></v-alert>
   </v-dialog>
+
 <!--  操作成功提示框-->
   <v-dialog v-model="successMessageVisible" max-width="250px">
     <v-alert
