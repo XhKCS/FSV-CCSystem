@@ -11,6 +11,8 @@ import RiskAssessment from "@/components/Frame/RiskAssessment.vue";
 import RiskCalculation from "@/components/Frame/RiskCalculation.vue";
 import QualityAssessmentFrame from "@/components/Frame/QualityAssessmentFrame.vue";
 import Budget from "@/components/Frame/Budget.vue";
+import AssessWorkloadFrame from "@/components/Frame/AssessWorkloadFrame.vue";
+import AeCalculateFrame from "@/components/Frame/AeCalculateFrame.vue";
 
 const routes=[
     {
@@ -25,9 +27,11 @@ const routes=[
             {path: "projectManagement", component: ProjectManagement},
             {path: "riskAssessment", component: RiskAssessment},
             {path: "riskCalculation", component: RiskCalculation},
-            {path: "/qualityAssessment", component: QualityAssessmentFrame},
+            {path: "qualityAssessment", component: QualityAssessmentFrame},
             {path: "assessProjectManagement2", component: AssessProjectManagement2},
-            {path:"/budget",component: Budget},
+            {path:"budget",component: Budget},
+            {path: "assessWorkload", component: AssessWorkloadFrame},
+            {path: "aeCalculate", component: AeCalculateFrame}
         ]
     },
     {
