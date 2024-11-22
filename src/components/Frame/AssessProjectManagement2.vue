@@ -171,7 +171,7 @@
             <v-btn
                 variant="outlined"
                 prepend-icon="mdi-upload"
-                text="去综合成本评估"
+                text="去评估总成本"
                 @click="toCostAssessment"
                 class="custom-submit-btn"
                 color="primary"
@@ -321,7 +321,6 @@ export default {
     toAe(){
       router.push({path:"/mainFrame/assessWorkload", query:{belongProjectId:this.selectedProject.projectId}});
     },
-
     toRiskManagement() {
       router.push({path:"/mainFrame/riskAssessment", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },

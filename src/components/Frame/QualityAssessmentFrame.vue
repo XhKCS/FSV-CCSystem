@@ -3,14 +3,14 @@
 
             <!--总览-->
             <template v-slot:item.1>
-                <div>
-                    <v-sheet class="mx-auto" width="300">
-                        <v-form @submit.prevent>
-                            <v-text-field v-model="projectId2" :rules="rules" label="项目ID"></v-text-field>
-                            <v-btn class="mt-2" @click="submitID" block>提交项目编号</v-btn>
-                        </v-form>
-                    </v-sheet>
-                </div>
+<!--                <div>-->
+<!--                    <v-sheet class="mx-auto" width="300">-->
+<!--                        <v-form @submit.prevent>-->
+<!--                            <v-text-field v-model="projectId2" :rules="rules" label="项目ID"></v-text-field>-->
+<!--                            <v-btn class="mt-2" @click="submitID" block>提交项目编号</v-btn>-->
+<!--                        </v-form>-->
+<!--                    </v-sheet>-->
+<!--                </div>-->
                 <v-timeline direction="horizontal">
                     <v-timeline-item>
                     <template v-slot:opposite>
@@ -285,8 +285,10 @@
                         </tbody>
                     </table>
                     <div class="text-center">
-                        <br>
-                        <v-btn @click="submitAll">提交评估结果</v-btn> <!-- 提交评估结果按钮 -->
+                      <br>
+                      <v-btn @click="submitAll">提交评估结果</v-btn> <!-- 提交评估结果按钮 -->
+                      <br><br>
+                      <v-btn @click="back">返回</v-btn>
                     </div>
                     
                 </v-card>
@@ -301,9 +303,9 @@
     import router from "@/components/Router";
 
     // 总数据
-
+    // 钩子更新项目ID
     onMounted(()=>{
-      projectId2.value = parseInt(router.currentRoute.value.query.projectId)
+      projectId.value = parseInt(router.currentRoute.value.query.projectId)
 
     })
     
@@ -315,7 +317,7 @@
 
     // 总览变量
     const projectId = ref(0)
-    const projectId2 = ref(null) //传递项目id，先写死？？？？？？？？？？？？？？
+    // const projectId2 = ref(null) //传递项目id，先写死？？？？？？？？？？？？？？
     const rules = [
         value => {
             if(value) return true;
@@ -561,6 +563,11 @@
         }
     }
 
+    // 4.返回路由
+    const back = () => {
+      router.go(-1);
+    }
+
     // 1.验证参数 a 是否在推荐范围内
     const validateParameter = () => {
         let min, max;
@@ -696,22 +703,22 @@ const submitAll = () => {
 
 }
 
-    const submitID = () => {
-       const id = parseInt(projectId2.value, 10); // 转换为整数
-       axios.post("http://localhost:8080/project/getById", {
-           projectId: id,
-       }).then((res) => {
-           if (res.data.msg === "查询成功") {
-               projectId.value = id;
-               console.log(projectId.value)
-               alert("提交成功！");
-           } else {
-                alert("项目ID不存在，请重新填写！")
-           }
-       }).catch(error => {
-           console.error('请求失败：', error);
-       });
-   }
+    // const submitID = () => {
+    //    const id = parseInt(projectId2.value, 10); // 转换为整数
+    //    axios.post("http://localhost:8080/project/getById", {
+    //        projectId: id,
+    //    }).then((res) => {
+    //        if (res.data.msg === "查询成功") {
+    //            projectId.value = id;
+    //            console.log(projectId.value)
+    //            alert("提交成功！");
+    //        } else {
+    //             alert("项目ID不存在，请重新填写！")
+    //        }
+    //    }).catch(error => {
+    //        console.error('请求失败：', error);
+    //    });
+    // }
 
     </script>
 
