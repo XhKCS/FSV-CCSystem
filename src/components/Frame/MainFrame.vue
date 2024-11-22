@@ -2,6 +2,7 @@
   <v-app  id="inspire" >
     <v-app-bar class="px-3" :color="FrameWorkColor.Elysia" flat height="72">
       <v-spacer></v-spacer>
+      <v-label style="margin-right: 2%">{{userName}}</v-label>
       <v-menu>
         <template v-slot:activator="{props}">
           <v-avatar v-bind="props" image="https://github.com/MiyamizuSu/MyPicture/blob/main/%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20241121215430.jpg?raw=true" size="50"></v-avatar>
@@ -67,7 +68,8 @@ import type {Project, User} from "@/ClassLibrary/Util";
 
 const isLoadingComplete=ref(false)
 const selectedIndex=ref(1)
-const currentUser =ref<User>()
+const currentUser =ref()
+const userName=ref("")
 const page=ref([])
 const handleSelf=(index:number)=>{
   if(index===1){
@@ -115,20 +117,21 @@ const jumpTo=(n,projectName,projectId)=>{
       }
     })
   }
+  else if(n===6){
+    router.push("assessProjectManagement2")
+  }
   isLoadingComplete.value=false
 }
 
 onMounted(() => {
-  setTimeout(() => {
-    isLoadingComplete.value = true
-  },2000)
   Axios.post("http://localhost:8080/user/load",{}).then((res)=>{
     currentUser.value=res.data.user
+    userName.value=currentUser.value.userName
     if(currentUser.value.userType===1){
       page.value.push(1,5)
     }
     else{
-      page.value.push(1,2,3,4)
+      page.value.push(1,2,3,4,6)
     }
     Axios.post("http://localhost:8080/project/listByEvaluator",{
       "evaluatorName":currentUser.value.userName,
