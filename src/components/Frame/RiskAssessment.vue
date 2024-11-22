@@ -278,50 +278,50 @@ async sumbitNewRisk() {
         Axios.post("http://localhost:8080/project/getRiskByProjectId", {projectId: this.projectId}).then(res => {
           console.log("res", res.data);
           if (res.data.msg == '查询成功') {
-            alert(res.data.msg)
-            this.riskList = res.data.riskList
-            // 使用 map 方法提取 riskNum
-            this.riskListNum = res.data.riskList.map(risk => risk.riskNum);
-            console.log("riskListNum: ", this.riskListNum);
-            // 将对象转换为数组以便处理
-            const values = Object.values(this.riskListNum);
-            // 创建一个对象来存储每个数字的计数
-            const count = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-            // 遍历数组并统计每个数字的出现次数
-values.forEach(num => {
-  if (count.hasOwnProperty(num)) {
-    count[num]++;
-  }
-});
-// 输出结果
-console.log(count);
+              alert(res.data.msg)
+              this.riskList = res.data.riskList
+              // 使用 map 方法提取 riskNum
+              this.riskListNum = res.data.riskList.map(risk => risk.riskNum);
+              console.log("riskListNum: ", this.riskListNum);
+              // 将对象转换为数组以便处理
+              const values = Object.values(this.riskListNum);
+              // 创建一个对象来存储每个数字的计数
+              const count = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+              // 遍历数组并统计每个数字的出现次数
+            values.forEach(num => {
+              if (count.hasOwnProperty(num)) {
+                count[num]++;
+              }
+            });
+            // 输出结果
+            console.log(count);
 
-// 计算总的出现次数
-const totalCount = Object.values(count).reduce((sum, value) => sum + value, 0);
-// 创建一个新对象来存储比例
-const proportions = {};
-// 计算每个数字的比例
-for (const num in count) {
-  if (count[num] > 0) {
-    proportions[num] = (count[num] / totalCount).toFixed(2); // 保留两位小数
-  } else {
-    proportions[num] = 0; // 如果没有出现，则比例为 0
-  }
-}
-// 输出结果
-console.log("Proportions:", proportions);
+            // 计算总的出现次数
+            const totalCount = Object.values(count).reduce((sum, value) => sum + value, 0);
+            // 创建一个新对象来存储比例
+            const proportions = {};
+            // 计算每个数字的比例
+            for (const num in count) {
+              if (count[num] > 0) {
+                proportions[num] = (count[num] / totalCount).toFixed(2); // 保留两位小数
+              } else {
+                proportions[num] = 0; // 如果没有出现，则比例为 0
+              }
+            }
+            // 输出结果
+            console.log("Proportions:", proportions);
 
-// 判断风险级别并设置 rsk 值
-if (proportions[5] > 0.10 || proportions[4] > 0.30) {
-  this.riskLevel = "高";
-  this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
-} else if (proportions[3] > 0.30) {
-  this.riskLevel = "中";
-  this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
-}
-console.log("Risk Level:", this.riskLevel);
-console.log("RSK Value:", this.rskValue);
-this.showAlert = true;
+            // 判断风险级别并设置 rsk 值
+            if (proportions[5] > 0.10 || proportions[4] > 0.30) {
+              this.riskLevel = "高";
+              this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
+            } else if (proportions[3] > 0.30) {
+              this.riskLevel = "中";
+              this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
+            }
+            console.log("Risk Level:", this.riskLevel);
+            console.log("RSK Value:", this.rskValue);
+            this.showAlert = true;
         
           } else if(res.data.msg == '查询失败'){
             alert(res.data.msg)
@@ -480,13 +480,13 @@ this.showAlert = true;
     required
   ></v-text-field>
 
-  <v-text-field
-    v-model="newRiskId"
-    :counter="4"
-    :rules="newRiskIdRules"
-    label="风险序号"
-    required
-  ></v-text-field>
+<!--  <v-text-field-->
+<!--    v-model="newRiskId"-->
+<!--    :counter="4"-->
+<!--    :rules="newRiskIdRules"-->
+<!--    label="风险序号"-->
+<!--    required-->
+<!--  ></v-text-field>-->
 
   <v-text-field
     v-model="newRiskDescription"

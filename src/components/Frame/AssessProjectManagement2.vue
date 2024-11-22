@@ -17,7 +17,7 @@
   box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2); /* 可选的阴影效果 */
 }
 .background-dialog {
-  background-image: linear-gradient(-225deg, #FFFEFF 0%, #D7FFFE 100%);
+  background-image: linear-gradient(-225deg, #FFFEFF 0%, #E1DBE9 100%);
   padding: 20px; /* 添加适当的内边距 */
 }
 </style>
@@ -173,13 +173,14 @@
                 prepend-icon="mdi-upload"
                 text="去评估总成本"
                 @click="toCostAssessment"
+                style="margin-right: 30px; "
                 class="custom-submit-btn"
                 color="primary"
             ></v-btn>
             <v-btn
                 variant="outlined"
                 prepend-icon="mdi-upload"
-                text="提交综合评估结果"
+                text="提交评估结果"
                 @click="openCommitConfirm"
                 class="custom-submit-btn"
                 color="primary"
@@ -198,7 +199,7 @@
           text="确认要提交当前综合评估结果吗？"
       >
         <div class="custom-close-btn" style="display: flex; justify-content: space-between;">
-          <v-btn variant="text" @click="commitFpEvaluation">
+          <v-btn variant="text" @click="commitCostEvaluation">
             是
           </v-btn>
           <v-btn variant="text" @click="confirmCommit = false">
@@ -266,6 +267,7 @@ export default {
         {title: "项目名称", key: "name", value: "projectName"},
         {title: "所属公司", key: "company", value: "belongCompany"},
         {title: "项目状态", key: "state"},
+        {title: "功能点数", key: "dfp", value: "dfp"},
         {title: "工期",key: "ae", value: "ae"},
         {title: "平均人月成本：",key: "personMonthRate", value: "personMonthRate"},
         {title: "dnc",key: "dnc", value: "dnc"},
@@ -333,7 +335,7 @@ export default {
     toFpAfCompute() {
       router.push({path:"/mainFrame/computeFP", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
-    commitFpEvaluation() {
+    commitCostEvaluation() {
       Axios.post("http://localhost:8080/project/commitCostEvaluation", {
         projectId: this.selectedProject.projectId
       }).then(res => {
