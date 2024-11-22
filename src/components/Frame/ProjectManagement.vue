@@ -97,6 +97,13 @@ export default defineComponent({
             }else{
               console.log("查询失败");
             }
+          });
+          axios.post("http://localhost:8080/user/listEvaluatorsByCompany", {
+            belongCompany: this.currentUser.belongCompany
+          }).then(res=>{
+            this.evaluatorList = res.data.userList;
+            console.log(this.evaluatorList);
+            console.log(res.data.msg);
           })
         }
       });
@@ -240,11 +247,6 @@ export default defineComponent({
   },
   mounted(){
     this.showProjectData();
-    axios.post("http://localhost:8080/user/listEvaluatorsByCompany", this.testUser).then(res=>{
-      this.evaluatorList = res.data.userList;
-      console.log(this.evaluatorList);
-      console.log(res.data.msg);
-    })
   }
 
 })

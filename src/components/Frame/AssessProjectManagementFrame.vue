@@ -60,6 +60,7 @@
         <template v-slot:item.state="{ item }">
           <div v-if="item.state==2">未提交功能点评估</div>
           <div v-if="item.state==3">已提交功能点评估</div>
+          <div v-if="item.state==4">已提交综合成本评估</div>
         </template>
 
         <template v-slot:item.actions="{ item }" >
