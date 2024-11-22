@@ -33,7 +33,7 @@ Axios.defaults.withCredentials = true
       ],
       loading: false,
       rules: [value => vm.checkApi(value)],
-      timeout: null,
+      timeout: 0,
       userName: '',
     //   newRisk
       newRiskName: '',
@@ -57,6 +57,7 @@ Axios.defaults.withCredentials = true
       newRiskNum: '0',
 
       riskList: [],
+      riskListNum: [],
 
       showAlert: false, // 控制警告显示的布尔值
       saveDialog: false,
@@ -98,7 +99,9 @@ Axios.defaults.withCredentials = true
         }
         console.log(this.currentUser);
         console.log("axios: ");
-        Axios.post("http://localhost:8080/project/allRisk").then(res => {
+        Axios.post("http://localhost:8080/project/getRiskByProjectId", {
+          projectId: this.projectId
+        }).then(res => {
           console.log("res", res);
           if (res.data.riskList != null) {
             console.log("found!!!");
@@ -174,7 +177,7 @@ async sumbitNewRisk() {
         // 提交表单数据
         const submitData = {
           projectId: this.projectId, // 其他表单字段
-          riskId: this.newRiskId,
+          riskId: 0,
           riskName: this.newRiskName,
           riskDescription: this.newRiskDescription,
           riskNum: this.newRiskNum,
@@ -275,52 +278,50 @@ async sumbitNewRisk() {
         Axios.post("http://localhost:8080/project/getRiskByProjectId", {projectId: this.projectId}).then(res => {
           console.log("res", res.data);
           if (res.data.msg == '查询成功') {
-            alert(res.data.msg)
-            this.riskList = res.data.riskList
-            // 使用 map 方法提取 riskNum
-            this.riskListNum = res.data.riskList.map(risk => risk.riskNum);
-            console.log("riskListNum: ", this.riskListNum);
-            // 将对象转换为数组以便处理
-            const values = Object.values(this.riskListNum);
-            // 创建一个对象来存储每个数字的计数
-            const count = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-            // 遍历数组并统计每个数字的出现次数
-values.forEach(num => {
-  if (count.hasOwnProperty(num)) {
-    count[num]++;
-  }
-});
-// 输出结果
-console.log(count);
+              alert(res.data.msg)
+              this.riskList = res.data.riskList
+              // 使用 map 方法提取 riskNum
+              this.riskListNum = res.data.riskList.map(risk => risk.riskNum);
+              console.log("riskListNum: ", this.riskListNum);
+              // 将对象转换为数组以便处理
+              const values = Object.values(this.riskListNum);
+              // 创建一个对象来存储每个数字的计数
+              const count = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+              // 遍历数组并统计每个数字的出现次数
+            values.forEach(num => {
+              if (count.hasOwnProperty(num)) {
+                count[num]++;
+              }
+            });
+            // 输出结果
+            console.log(count);
 
-// 计算总的出现次数
-const totalCount = Object.values(count).reduce((sum, value) => sum + value, 0);
-// 创建一个新对象来存储比例
-const proportions = {};
-// 计算每个数字的比例
-for (const num in count) {
-  if (count[num] > 0) {
-    proportions[num] = (count[num] / totalCount).toFixed(2); // 保留两位小数
-  } else {
-    proportions[num] = 0; // 如果没有出现，则比例为 0
-  }
-}
-// 输出结果
-console.log("Proportions:", proportions);
+            // 计算总的出现次数
+            const totalCount = Object.values(count).reduce((sum, value) => sum + value, 0);
+            // 创建一个新对象来存储比例
+            const proportions = {};
+            // 计算每个数字的比例
+            for (const num in count) {
+              if (count[num] > 0) {
+                proportions[num] = (count[num] / totalCount).toFixed(2); // 保留两位小数
+              } else {
+                proportions[num] = 0; // 如果没有出现，则比例为 0
+              }
+            }
+            // 输出结果
+            console.log("Proportions:", proportions);
 
-// 判断风险级别并设置 rsk 值
-if (proportions[5] > 0.10 || proportions[4] > 0.30) {
-  console.log(123)
-  this.riskLevel = "高";
-  this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
-} else if (proportions[3] > 0.30) {
-  console.log(333)
-  this.riskLevel = "中";
-  this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
-}
-console.log("Risk Level:", this.riskLevel);
-console.log("RSK Value:", this.rskValue);
-this.showAlert = true;
+            // 判断风险级别并设置 rsk 值
+            if (proportions[5] > 0.10 || proportions[4] > 0.30) {
+              this.riskLevel = "高";
+              this.rskValue = (Math.random() * (0.1) + 1.3).toFixed(2); // 在 1.3 ~ 1.4 之间随机
+            } else if (proportions[3] > 0.30) {
+              this.riskLevel = "中";
+              this.rskValue = (Math.random() * (0.1) + 1.1).toFixed(2); // 在 1.1 ~ 1.2 之间随机
+            }
+            console.log("Risk Level:", this.riskLevel);
+            console.log("RSK Value:", this.rskValue);
+            this.showAlert = true;
         
           } else if(res.data.msg == '查询失败'){
             alert(res.data.msg)
@@ -479,17 +480,17 @@ this.showAlert = true;
     required
   ></v-text-field>
 
-  <v-text-field
-    v-model="newRiskId"
-    :counter="4"
-    :rules="newRiskIdRules"
-    label="风险序号"
-    required
-  ></v-text-field>
+<!--  <v-text-field-->
+<!--    v-model="newRiskId"-->
+<!--    :counter="4"-->
+<!--    :rules="newRiskIdRules"-->
+<!--    label="风险序号"-->
+<!--    required-->
+<!--  ></v-text-field>-->
 
   <v-text-field
     v-model="newRiskDescription"
-    :counter="20"
+    :counter="50"
     :rules="newRiskDescriptionRules"
     label="风险描述"
     required
@@ -650,55 +651,6 @@ this.showAlert = true;
 
   </v-sheet>
   </v-sheet>
-
-  <!--  修改风险表单 -->
-  <v-dialog  max-width="700" v-model="riskEditVisible">
-        <template v-slot:default="">
-          <v-card class="background-addForm">
-            <v-card-title class="d-flex justify-center align-center">
-              <h3 style="margin: 0;">编辑功能</h3>
-            </v-card-title>
-            <div class="mb-2" style="font-weight: bold;">风险编号: {{ editRiskForm.riskId }}</div>
-            <div class="mb-2" style="font-weight: bold;">风险名称</div>
-            <v-text-field v-model="editRiskForm.riskName" label="风险名称" class="mb-4">
-            </v-text-field>
-            <div class="mb-2" style="font-weight: bold;">风险描述</div>
-            <v-text-field v-model="editRiskForm.riskDescription" label="风险描述" class="mb-4">
-            </v-text-field>
-            <v-card
-    class="px-2 mx-auto"
-    max-width="300"
-    rounded="lg"
-    theme="white"
-    title="风险等级"
-    variant="flat"
-  >
-    <v-item-group
-      v-model="editRiskForm.riskNum"
-      class="d-flex justify-sm-space-between px-6 pt-2 pb-6"
-    >
-      <v-item v-for="n in 5" :key="n">
-        <template v-slot:default="{ toggle }">
-          <v-btn
-            :active="editRiskForm.riskNum != null && editRiskForm.riskNum >= n"
-            :icon="`mdi-numeric-${n}`"
-            height="40"
-            variant="text"
-            width="40"
-            border
-            @click="() => { toggle(); editRiskForm.riskNum = n; console.log('Current editRiskForm.riskNum:', editRiskForm.riskNum); }"
-          ></v-btn>
-        </template>
-      </v-item>
-    </v-item-group>
-            </v-card>
-            <div class="button-container">
-              <v-btn color="indigo-darken-3" class="custom-submit-btn" style="width: 300px; color:white"  @click="submitRiskEdit">修改</v-btn>
-              <v-btn color="grey-lighten-3" class="custom-cancel-btn" style="width: 300px; color:white"  @click="riskEditVisible = false">取消</v-btn>
-            </div>
-          </v-card>
-        </template>
-  </v-dialog>
   </div>
 </template>
 

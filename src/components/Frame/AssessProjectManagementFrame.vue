@@ -108,7 +108,7 @@
         </div>
         <p style="margin: 10px;">
           <v-label style="font-size: 18px; font-weight: bolder; margin-right: 15px;">未调整功能点数：</v-label>
-          <v-label v-if="selectedProject.ufp==0" style="color: red;">尚未评估</v-label>
+          <v-label v-if="selectedProject.ufp==0" style="color: orangered;">尚未评估</v-label>
           <v-label v-else>{{selectedProject.ufp}}</v-label>
         </p>
         <p style="margin: 10px;">
@@ -140,7 +140,7 @@
                 style="padding: 15px;"
             >
               <div v-if="selectedFunctionList==null">
-                <v-label style="margin: 10px; font-size: 18px; color: red">尚未评估</v-label>
+                <v-label style="margin: 10px; font-size: 16px; color: orangered">尚未评估</v-label>
               </div>
               <div v-else>
                 <v-label style="margin-top: 10px;">项目子功能列表如下：</v-label>

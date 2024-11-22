@@ -9,7 +9,7 @@ import mitt from "mitt";
 import router from "@/components/Router";
 import Axios from "axios";
 import {FrameWorkColor} from "@/ClassLibrary/Theme";
-import type {Project} from "@/ClassLibrary/Util";
+import {loadUser, type Project, type User} from "@/ClassLibrary/Util";
 Axios.defaults.withCredentials = true
 
 const emitter = mitt()
@@ -40,9 +40,10 @@ export default defineComponent({
       editForm: {} as Project,
       evaluatorList:[],
 
-      testUser:{
-        belongCompany: "腾讯",
-      },
+      // testUser:{
+      //   belongCompany: "腾讯",
+      // },
+      currentUser: null as User,
 
       headers: [
         {
@@ -84,14 +85,21 @@ export default defineComponent({
   },
   methods: {
     showProjectData(){
-      axios.post("http://localhost:8080/project/listAll").then(res=>{
-        if(res.data.msg === "查询成功"){
-          this.projects = res.data.projectList;
-          console.log(this.projects);
-        }else{
-          console.log("查询失败");
+      loadUser().then(user => {
+        if (user != null) {
+          this.currentUser = user;
+          axios.post("http://localhost:8080/project/listByCompany", {
+            belongCompany: this.currentUser.belongCompany
+          }).then(res=>{
+            if(res.data.msg === "查询成功"){
+              this.projects = res.data.projectList;
+              console.log(this.projects);
+            }else{
+              console.log("查询失败");
+            }
+          })
         }
-      })
+      });
     },
     getStatusText(statusCode: number) {
       const statusMap = {

@@ -169,11 +169,11 @@
 </template>
 
 <script>
-import { ref, computed } from "vue";
+import {ref, computed, onMounted} from "vue";
 import axios from "axios";
 import { ElMessage } from "element-plus";
 import { Document, Wallet } from '@element-plus/icons-vue';
-
+import router from "@/components/Router";
 
 
 export default {
@@ -181,6 +181,7 @@ export default {
     Document,
     Wallet
   },
+
   setup() {
     const formRef = ref(null);
     const form = ref({
@@ -194,6 +195,11 @@ export default {
         otherCost: null
       }
     });
+
+    onMounted(()=>{
+    form.value.projectName = router.currentRoute.value.query.projectName
+
+    })
 
     const cities = ref([
       "北京", "重庆", "上海", "天津", "长春", "成都", "大连", "广州",
