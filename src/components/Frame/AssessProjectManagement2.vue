@@ -144,8 +144,8 @@
             <v-btn
                 variant="outlined"
                 prepend-icon="mdi-pencil"
-                text="去评估。。。"
-                @click="toFpAfCompute"
+                text="去评估工作量"
+                @click="toAe"
                 style="margin-right: 30px; "
                 class="custom-submit-btn"
                 color="primary"
@@ -317,6 +317,11 @@ export default {
       this.selectedProject = project;
       this.viewDetails_dialogVisible = true;
     },
+
+    toAe(){
+      router.push({path:"/mainFrame/assessWorkload", query:{belongProjectId:this.selectedProject.projectId}});
+    },
+
     toRiskManagement() {
       router.push({path:"/mainFrame/riskAssessment", query:{projectId:this.selectedProject.projectId, projectName: this.selectedProject.projectName}});
     },
