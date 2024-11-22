@@ -162,6 +162,7 @@
               预计项目总成本
             </div>
           </div>
+          <el-button type="primary" plain @click="goBack" style="margin: 10px auto;">返回</el-button>
         </el-card>
       </transition>
     </el-main>
@@ -391,6 +392,10 @@ export default {
       }
     };
 
+    const goBack = () => {
+      router.push({path: "/mainFrame/assessProjectManagement2"})
+    }
+
     return {
       formRef,
       form,
@@ -409,7 +414,8 @@ export default {
       loading,
       totalNonLaborCost,
       costItems,
-      handleTotalCostClose
+      handleTotalCostClose,
+      goBack
     };
   },
 };

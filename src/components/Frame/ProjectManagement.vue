@@ -110,7 +110,7 @@ export default defineComponent({
     },
     getStatusText(statusCode: number) {
       const statusMap = {
-        1: "待提交",
+        1: "基本信息待提交",
         2: "功能点待评估",
         3: "综合造价待评估",
         4: "综合造价评估完成"

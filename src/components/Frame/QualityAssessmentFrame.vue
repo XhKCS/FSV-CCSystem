@@ -687,11 +687,11 @@ const submitAll = () => {
         } else {
             axios.post("http://localhost:8080/quality/insert", fd).then(response => {
                 if (response.data.isOk) {
-                    alert("6计算得直质量等级因子为：" + qualityFactor.value);
+                    alert("计算得直质量等级因子为：" + qualityFactor.value);
                 }
             }).catch(error => {
                 console.error('请求失败：', error);
-                alert('6提交失败，请检查控制台以获取更多信息。');
+                alert('提交失败，请检查控制台以获取更多信息。');
             });
         }
     })
